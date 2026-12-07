@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { Plus } from '@element-plus/icons-vue'
 import AppHeader from '@/components/AppHeader.vue'
 import { useIsMobile } from '@/utils/responsive'
@@ -20,6 +21,7 @@ import {
 
 // 窄屏下 el-table 的 fixed 操作列会悬浮遮挡横向滚动内容，按端动态禁用
 const isMobile = useIsMobile()
+const router = useRouter()
 
 /* ==================== 店铺信息 ==================== */
 
@@ -460,6 +462,14 @@ const onCompleteOrder = async () => {
           <div class="card-header">
             <span class="card-title">我的店铺</span>
             <div v-if="merchant" class="shop-actions">
+              <el-button
+                v-if="canManageStore"
+                text
+                type="danger"
+                @click="router.push('/merchant/activities')"
+              >
+                活动报名
+              </el-button>
               <el-button v-if="canManageStore" text type="primary" @click="openInfoDialog">编辑店铺</el-button>
               <el-button
                 v-if="canManageStore"

@@ -53,8 +53,6 @@ const NAV_ITEMS = [
   // 知识库是全用户共享的 AI 检索语料，入口只对管理员可见（路由与后端同样有校验）
   { path: '/kb', label: '知识库', roles: ['ADMIN'] },
   { path: '/shop', label: '宠物商城' },
-  // 大促活动专区：限时折扣 / 满减 / 秒杀统一入口，游客可浏览
-  { path: '/activities', label: '活动专区' },
   { path: '/coupons', label: '领券中心' },
   { path: '/admin/activities', label: '活动管理', roles: ['ADMIN'] },
   { path: '/admin/coupons', label: '优惠券管理', roles: ['ADMIN'] },

@@ -89,7 +89,8 @@ const activityInWindow = computed(() => {
 const loadActivity = async () => {
   try {
     const res = await getProductActivity(productId.value)
-    activity.value = res.data || null
+    // 拦截器已解包，无活动时返回 null
+    activity.value = res || null
   } catch (e) {
     // 无活动或活动服务不可用时按普通商品展示，不影响常规购买
     activity.value = null

@@ -66,7 +66,8 @@ const activities = ref([])
 const loadActivities = async () => {
   try {
     const res = await getCurrentActivities()
-    activities.value = res.data || []
+    // 拦截器已解包，拿到的直接是活动数组
+    activities.value = res || []
   } catch (e) {
     // 活动服务不可用时不展示活动条，不影响正常购物
     activities.value = []
@@ -229,13 +230,27 @@ const openMyReviews = async () => {
               <el-tag :type="categoryTagType(item.category)" size="small" class="category-tag" effect="dark">
                 {{ item.categoryName }}
               </el-tag>
+              <!-- 活动角标：活动信息由商品接口直接返回，商城天然展示，无需进入活动页 -->
+              <span
+                v-if="item.activityType"
+                class="activity-corner"
+                :class="{ seckill: item.seckill }"
+              >
+                {{ item.seckill ? '秒杀' : '活动价' }}
+              </span>
             </div>
             <div class="product-body">
               <div class="product-name">{{ item.name }}</div>
               <div class="product-shop" @click.stop="goStore(item)">🏪 {{ item.shopName }}</div>
               <div class="product-bottom">
-                <span class="price">¥{{ item.price }}</span>
-                <span class="stock">库存 {{ item.stock }}</span>
+                <template v-if="item.activityPrice">
+                  <span class="price activity-price">¥{{ item.activityPrice }}</span>
+                  <s class="origin-price">¥{{ item.price }}</s>
+                </template>
+                <span v-else class="price">¥{{ item.price }}</span>
+                <span class="stock">
+                  库存 {{ item.seckill && item.activityStock != null ? item.activityStock : item.stock }}
+                </span>
               </div>
             </div>
           </div>
@@ -430,6 +445,31 @@ const openMyReviews = async () => {
   position: absolute;
   top: 10px;
   left: 10px;
+}
+/* 活动角标：贴右上角，秒杀用红色实心以区分普通活动价 */
+.activity-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  background: #e6a23c;
+}
+.activity-corner.seckill {
+  background: #f56c6c;
+}
+/* 活动价：红色强调，原价划线置于其后 */
+.activity-price {
+  color: #f56c6c !important;
+}
+.origin-price {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--pv-text-secondary);
+  text-decoration: line-through;
 }
 .product-body {
   padding: 12px 14px 14px;

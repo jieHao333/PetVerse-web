@@ -46,8 +46,9 @@ const pollResult = (token, interval = 500) => {
   }
   pollTimer = setTimeout(async () => {
     try {
+      // 拦截器已解包，返回值就是 SeckillResultVO
       const res = await getSeckillResult(token)
-      const data = res.data || {}
+      const data = res || {}
       if (data.status === 1) {
         stopPolling()
         resultStatus.value = 1
@@ -89,8 +90,9 @@ const handleSeckill = async () => {
   }
   submitting.value = true
   try {
+    // 拦截器已解包，返回值就是 { token, status, statusDesc }
     const res = await seckillOrder(props.activityId, props.productId, 1)
-    const data = res.data || {}
+    const data = res || {}
     if (!data.token) {
       ElMessage.error('秒杀请求异常，请重试')
       return
@@ -155,14 +157,14 @@ onUnmounted(() => {
 
 .loading-icon {
   font-size: 28px;
-  color: #409eff;
+  color: var(--pv-ink);
   animation: rotate 1s linear infinite;
 }
 
 .msg {
   margin: 0;
   font-size: 14px;
-  color: #606266;
+  color: var(--pv-text-secondary);
   text-align: center;
 }
 

@@ -129,6 +129,13 @@ const router = createRouter({
       meta: { requiresAuth: true, roles: ['MERCHANT', 'ADMIN'] },
     },
     {
+      // 商家活动报名：平台发布活动后商家自助报名本店商品，设置活动价与活动库存
+      path: '/merchant/activities',
+      name: 'merchantActivities',
+      component: () => import('@/views/MerchantActivities.vue'),
+      meta: { requiresAuth: true, roles: ['MERCHANT', 'ADMIN'] },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/Login.vue'),

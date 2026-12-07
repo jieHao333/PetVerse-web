@@ -55,3 +55,26 @@ export const seckillOrder = (activityId, productId, quantity = 1) =>
  * status：0-排队中 1-下单成功(返回 orderId) 2-下单失败(返回 message)
  */
 export const getSeckillResult = (token) => request.get(`/shop/seckill/result/${token}`)
+
+/* ==================== 商家活动报名 ==================== */
+
+/** 可报名的活动列表（含本店已报名数量） */
+export const getMerchantAvailableActivities = () => request.get('/shop/merchant/activities/available')
+
+/** 本店已报名的活动商品（可按活动筛选） */
+export const getMyActivityItems = (activityId) =>
+  request.get('/shop/merchant/activities/items', { params: { activityId } })
+
+/**
+ * 报名活动商品
+ * data：{ productId, activityPrice, stock, limitPerUser }
+ */
+export const joinActivity = (activityId, data) =>
+  request.post(`/shop/merchant/activities/${activityId}/items`, data)
+
+/** 修改已报名的活动商品（活动价 / 库存 / 限购） */
+export const updateActivityItem = (itemId, data) =>
+  request.put(`/shop/merchant/activities/items/${itemId}`, data)
+
+/** 退出活动（已产生订单的商品不允许退出） */
+export const quitActivity = (itemId) => request.delete(`/shop/merchant/activities/items/${itemId}`)
