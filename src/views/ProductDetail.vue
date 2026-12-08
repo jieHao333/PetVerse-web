@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ShoppingCart } from '@element-plus/icons-vue'
-import { addCartItem, buyNowOrder, deleteReviewReply, getActivityPurchased, getProductDetail, getReviewSummary, pageProductReviews, pageReviewReplies, payOrder, saveReviewReply } from '@/api/shop'
+import { addCartItem, buyNowOrder, deleteReviewReply, getActivityPurchased, getProductDetail, getReviewSummary, pageProductReviews, pageReviewReplies, payOrder, previewActivityOrder, saveReviewReply } from '@/api/shop'
 import { queryAvailableCoupons } from '@/api/coupon'
 import { getProductActivity } from '@/api/activity'
 import SeckillButton from '@/components/SeckillButton.vue'
@@ -109,7 +109,9 @@ const activityActive = computed(() => !!activity.value && !isSeckillProduct.valu
 /** 成交单价（元）：活动生效取活动价，否则取商品售价；合计、优惠券试算、下单统一以它为准 */
 const unitPrice = computed(() => {
   if (!detail.value) return 0
-  const price = activityActive.value ? activity.value.activityPrice : detail.value.price
+  // 满减活动不返回活动价（商品单价不变），此时按商品售价展示
+  const activityPrice = activityActive.value ? activity.value.activityPrice : null
+  const price = activityPrice != null ? activityPrice : detail.value.price
   return Number(price) || 0
 })
 
@@ -217,6 +219,29 @@ const couponOptions = ref([])
 const couponLoading = ref(false)
 const selectedCouponId = ref('')
 
+// 活动优惠试算结果：满减的抵扣金额由后端按规则计算，前端不重复实现规则
+const activityPreview = ref(null)
+const previewLoading = ref(false)
+
+const loadActivityPreview = async () => {
+  activityPreview.value = null
+  if (!activityActive.value) {
+    return
+  }
+  previewLoading.value = true
+  try {
+    activityPreview.value = await previewActivityOrder({
+      activityId: activity.value.activityId,
+      items: [{ productId: detail.value.id, quantity: quantity.value }],
+    })
+  } catch {
+    // 试算失败不阻断下单，提交后由支付弹窗展示真实应付金额
+    activityPreview.value = null
+  } finally {
+    previewLoading.value = false
+  }
+}
+
 const loadAvailableCoupons = async () => {
   const products = [
     {
@@ -266,15 +291,26 @@ const openBuyDialog = async () => {
   selectedCouponId.value = ''
   couponOptions.value = []
   buyDialog.value = true
-  await loadAvailableCoupons()
+  // 券试算与活动试算并行，任一失败都不阻断下单
+  await Promise.all([loadAvailableCoupons(), loadActivityPreview()])
 }
 
 const selectedCoupon = computed(() =>
   couponOptions.value.find((c) => String(c.id) === String(selectedCouponId.value)),
 )
 const couponDiscount = computed(() => (selectedCoupon.value ? selectedCoupon.value.discount : 0))
+// 满减抵扣金额（限时折扣/秒杀为 0，优惠已体现在单价里）
+const activityDiscount = computed(() => {
+  const amount = Number(activityPreview.value?.activityDiscountAmount)
+  return Number.isFinite(amount) ? amount : 0
+})
+// 商品金额：优先用后端试算结果，保证与成单金额一致
+const payableBase = computed(() => {
+  const previewPayable = Number(activityPreview.value?.payAmount)
+  return Number.isFinite(previewPayable) ? previewPayable : Number(buyTotal.value)
+})
 const buyPayable = computed(() =>
-  Math.max(0, Number(buyTotal.value) - couponDiscount.value).toFixed(2),
+  Math.max(0, payableBase.value - couponDiscount.value).toFixed(2),
 )
 
 const payDialog = ref(false)
@@ -898,6 +934,9 @@ onMounted(() => {
               :value="c.id"
             />
           </el-select>
+        </div>
+        <div v-if="activityDiscount > 0" class="confirm-discount">
+          活动优惠（{{ activityPreview?.rule || '满减' }}）：<em>-¥{{ activityDiscount.toFixed(2) }}</em>
         </div>
         <div v-if="couponDiscount > 0" class="confirm-discount">
           券优惠：<em>-¥{{ couponDiscount.toFixed(2) }}</em>

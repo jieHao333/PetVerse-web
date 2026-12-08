@@ -105,6 +105,12 @@ export const pageMyOrders = (params) => request.get('/shop/order/page', { params
 export const getOrderDetail = (id) => request.get(`/shop/order/${id}`)
 
 /**
+ * 活动优惠试算：确认订单前预览满减抵扣金额（只算价，不落单、不扣库存）
+ * data：{ activityId, items: [{ productId, quantity }] }
+ */
+export const previewActivityOrder = (data) => request.post('/shop/order/activity-preview', data)
+
+/**
  * 查询我在某活动商品上已购买的数量（不含已取消订单）
  * 商品详情页据此展示「还可购买 N 件」并收缩数量上限
  */

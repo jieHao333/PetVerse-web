@@ -236,7 +236,7 @@ const openMyReviews = async () => {
                 class="activity-corner"
                 :class="{ seckill: item.seckill }"
               >
-                {{ item.seckill ? '秒杀' : '活动价' }}
+                {{ item.seckill ? '秒杀' : item.activityType === 2 ? '满减' : '活动价' }}
               </span>
             </div>
             <div class="product-body">

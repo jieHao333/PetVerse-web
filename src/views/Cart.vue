@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowLeft, ShoppingCart } from '@element-plus/icons-vue'
-import { createOrder, listCart, payOrder, removeCartItem, updateCartItem } from '@/api/shop'
+import { createOrder, listCart, payOrder, previewActivityOrder, removeCartItem, updateCartItem } from '@/api/shop'
 import { queryAvailableCoupons } from '@/api/coupon'
 
 const router = useRouter()
@@ -202,16 +202,49 @@ const openCheckout = async () => {
   remark.value = ''
   selectedCouponId.value = ''
   couponOptions.value = []
+  activityPreview.value = null
   checkoutDialog.value = true
-  await loadAvailableCoupons()
+  // 券试算与活动试算并行，任一失败都不阻断结算
+  await Promise.all([loadAvailableCoupons(), loadActivityPreview()])
 }
+
+// 活动优惠试算：满减的抵扣金额由后端按规则计算（只算价，不落单）
+const activityPreview = ref(null)
+
+const loadActivityPreview = async () => {
+  activityPreview.value = null
+  if (!checkedActivityId.value) {
+    return
+  }
+  try {
+    activityPreview.value = await previewActivityOrder({
+      activityId: checkedActivityId.value,
+      items: checkedItems.value.map((it) => ({ productId: it.productId, quantity: it.quantity })),
+    })
+  } catch {
+    // 试算失败不阻断结算，提交后由支付弹窗展示真实应付金额
+    activityPreview.value = null
+  }
+}
+
+// 活动优惠金额（限时折扣/秒杀为 0，优惠已体现在单价里）
+const activityDiscountAmount = computed(() => {
+  const amount = Number(activityPreview.value?.activityDiscountAmount)
+  return Number.isFinite(amount) ? amount : 0
+})
+
+// 商品金额：优先用后端试算结果，保证与成单金额一致
+const payableBase = computed(() => {
+  const previewPayable = Number(activityPreview.value?.payAmount)
+  return Number.isFinite(previewPayable) ? previewPayable : Number(totalAmount.value)
+})
 
 const selectedCoupon = computed(() =>
   couponOptions.value.find((c) => String(c.id) === String(selectedCouponId.value)),
 )
 const couponDiscount = computed(() => (selectedCoupon.value ? selectedCoupon.value.discount : 0))
 const payableAmount = computed(() =>
-  Math.max(0, Number(totalAmount.value) - couponDiscount.value).toFixed(2),
+  Math.max(0, Number(payableBase.value) - couponDiscount.value).toFixed(2),
 )
 
 // 下单后进入模拟支付
@@ -374,8 +407,8 @@ const onPay = async () => {
           </span>
           <span class="confirm-amount">¥{{ (unitPriceOf(item) * item.quantity).toFixed(2) }}</span>
         </div>
-        <div v-if="checkedActivityId" class="confirm-activity">
-          活动商品按活动价结算，满减优惠在提交订单时自动计算
+        <div v-if="activityDiscountAmount > 0" class="confirm-discount">
+          活动优惠（{{ activityPreview?.rule || '满减' }}）：<em>-¥{{ activityDiscountAmount.toFixed(2) }}</em>
         </div>
         <div class="confirm-coupon">
           <span class="confirm-coupon-label">优惠券</span>

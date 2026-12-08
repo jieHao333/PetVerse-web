@@ -41,6 +41,9 @@ const currentActivity = computed(
 
 const isSeckill = computed(() => currentActivity.value?.type === 3)
 
+// 满减是订单级阶梯优惠，商品单价保持不变：报名时不需要（也不允许）设置活动价
+const isFullReduction = computed(() => currentActivity.value?.type === 2)
+
 const loadActivities = async () => {
   try {
     // 拦截器已解包，拿到的直接是活动数组
@@ -115,7 +118,8 @@ const openEdit = (row) => {
     id: row.id,
     activityId: row.activityId,
     productId: row.productId,
-    activityPrice: row.activityPrice,
+    // 满减活动不展示活动价（历史数据可能存了折后价，这里不再带出）
+    activityPrice: row.activityType === 2 ? null : row.activityPrice,
     stock: row.stock,
     limitPerUser: row.limitPerUser,
   })
@@ -125,14 +129,15 @@ const openEdit = (row) => {
 
 const submit = async () => {
   if (!form.productId) return ElMessage.warning('请选择商品')
-  if (!form.activityPrice) return ElMessage.warning('请填写活动价')
+  // 满减活动不改商品单价，后端会按原价成交，这里不校验活动价
+  if (!isFullReduction.value && !form.activityPrice) return ElMessage.warning('请填写活动价')
   if (!form.stock) return ElMessage.warning('请填写活动库存')
   saving.value = true
   try {
     if (editing.value) {
       await updateActivityItem(form.id, {
         productId: form.productId,
-        activityPrice: form.activityPrice,
+        activityPrice: isFullReduction.value ? undefined : form.activityPrice,
         stock: form.stock,
         limitPerUser: form.limitPerUser,
       })
@@ -140,11 +145,13 @@ const submit = async () => {
     } else {
       await joinActivity(selectedActivityId.value, {
         productId: form.productId,
-        activityPrice: form.activityPrice,
+        activityPrice: isFullReduction.value ? undefined : form.activityPrice,
         stock: form.stock,
         limitPerUser: form.limitPerUser,
       })
-      ElMessage.success('报名成功，商品已在商城展示活动价')
+      ElMessage.success(
+        isFullReduction.value ? '报名成功，商品已参与满减活动' : '报名成功，商品已在商城展示活动价',
+      )
     }
     dialogVisible.value = false
     await load()
@@ -222,8 +229,11 @@ onMounted(async () => {
         <el-table-column label="原价" width="100">
           <template #default="{ row }">¥{{ row.originPrice }}</template>
         </el-table-column>
-        <el-table-column label="活动价" width="100">
-          <template #default="{ row }"><span class="price">¥{{ row.activityPrice }}</span></template>
+        <el-table-column label="活动价" width="110">
+          <template #default="{ row }">
+            <span v-if="row.activityType === 2" class="tip">按原价成交</span>
+            <span v-else class="price">¥{{ row.activityPrice }}</span>
+          </template>
         </el-table-column>
         <el-table-column prop="stock" label="活动库存" width="100" />
         <el-table-column prop="soldNum" label="已售" width="80" />
@@ -263,9 +273,12 @@ onMounted(async () => {
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="活动价">
+        <el-form-item v-if="!isFullReduction" label="活动价">
           <el-input-number v-model="form.activityPrice" :min="0.01" :precision="2" :step="1" />
           <span class="tip">必须低于商品原价</span>
+        </el-form-item>
+        <el-form-item v-else label="活动价">
+          <span class="tip">满减不改商品单价，按原价成交，优惠在结算时按 {{ currentActivity?.ruleDesc || '满减阶梯' }} 自动抵扣</span>
         </el-form-item>
         <el-form-item label="活动库存">
           <el-input-number v-model="form.stock" :min="1" :step="1" />
@@ -274,6 +287,7 @@ onMounted(async () => {
         <el-form-item label="每人限购">
           <el-input-number v-model="form.limitPerUser" :min="1" :disabled="isSeckill" />
           <span v-if="isSeckill" class="tip">秒杀活动固定限购 1 件</span>
+          <span v-else-if="isFullReduction" class="tip">满减建议放宽限购，否则凑不到更高档位</span>
         </el-form-item>
       </el-form>
       <template #footer>

@@ -17,6 +17,9 @@ const TYPE_LABEL = { 1: '限时折扣', 2: '满减', 3: '秒杀' }
 
 const isSeckill = computed(() => activity.value?.type === 3)
 
+// 满减活动不改商品单价：价格区只展示原价，优惠在结算时按阶梯抵扣
+const isFullReduction = computed(() => activity.value?.type === 2)
+
 /** 是否在可抢时间窗内（以服务端 epoch 为准） */
 const inWindow = computed(() => {
   if (!activity.value) return false
@@ -164,8 +167,14 @@ onUnmounted(() => {
               <div class="item-body">
                 <div class="item-name">{{ item.productName || `商品 #${item.productId}` }}</div>
                 <div class="price-row">
-                  <span class="activity-price">¥{{ priceText(item.activityPrice) }}</span>
-                  <s class="origin-price">¥{{ priceText(item.originPrice) }}</s>
+                  <template v-if="isFullReduction">
+                    <span class="activity-price">¥{{ priceText(item.originPrice) }}</span>
+                    <el-tag size="small" type="success" effect="plain">满减</el-tag>
+                  </template>
+                  <template v-else>
+                    <span class="activity-price">¥{{ priceText(item.activityPrice) }}</span>
+                    <s class="origin-price">¥{{ priceText(item.originPrice) }}</s>
+                  </template>
                 </div>
                 <div class="stock-row">
                   <div class="bar">

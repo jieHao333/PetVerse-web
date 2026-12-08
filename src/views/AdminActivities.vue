@@ -355,7 +355,13 @@ onMounted(load)
               <div v-for="(item, index) in form.items" :key="index" class="item-row">
                 <el-input v-model.number="item.productId" placeholder="商品ID" style="width: 120px" />
                 <el-input v-model.number="item.merchantId" placeholder="商家ID" style="width: 120px" />
-                <el-input v-model.number="item.activityPrice" placeholder="活动价(元)" style="width: 110px" />
+                <el-input
+                  v-if="form.type !== 2"
+                  v-model.number="item.activityPrice"
+                  placeholder="活动价(元)"
+                  style="width: 110px"
+                />
+                <span v-else class="tip">满减按原价成交</span>
                 <el-input v-model.number="item.originPrice" placeholder="原价(元)" style="width: 110px" />
                 <el-input v-model.number="item.stock" placeholder="库存" style="width: 90px" />
                 <el-button link type="danger" @click="removeItem(index)">移除</el-button>

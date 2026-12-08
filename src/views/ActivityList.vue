@@ -200,8 +200,13 @@ onUnmounted(() => {
                   <div class="sk-item-main">
                     <div class="sk-item-name">{{ item.productName || `商品 #${item.productId}` }}</div>
                     <div class="sk-price">
-                      <span class="cur">¥{{ priceText(item.activityPrice) }}</span>
-                      <s class="old">¥{{ priceText(item.originPrice) }}</s>
+                      <template v-if="activity.type === 2">
+                        <span class="cur">¥{{ priceText(item.originPrice) }}</span>
+                      </template>
+                      <template v-else>
+                        <span class="cur">¥{{ priceText(item.activityPrice) }}</span>
+                        <s class="old">¥{{ priceText(item.originPrice) }}</s>
+                      </template>
                     </div>
                   </div>
                   <div class="sk-item-progress">
