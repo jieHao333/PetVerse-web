@@ -206,7 +206,7 @@ onUnmounted(stopPolling)
 
 <template>
   <header class="app-header">
-    <div class="header-inner">
+    <div class="header-inner" data-pv-optics>
       <div class="left">
         <el-button v-if="showBack" text :icon="ArrowLeft" @click="onBack">返回</el-button>
         <span class="logo">
@@ -358,16 +358,14 @@ onUnmounted(stopPolling)
 </template>
 
 <style scoped>
-/* 顶栏不再是一条贴边实心条，而是一枚悬浮玻璃胶囊：
-   托底是同色相的半透明纯色 + 磨砂，内容滚到胶囊下方时被柔化，不会从胶囊上方探出 */
+/* 顶栏是一枚悬浮的液态玻璃胶囊：没有全宽托底，内容直接从胶囊后方穿过；
+   边缘折射由玻璃光学层（data-pv-optics）注入的 SVG 位移滤镜完成 */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 100;
   padding: 12px 24px;
-  background: var(--pv-bg-scrim);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  background: transparent;
 }
 .header-inner {
   position: relative;
@@ -384,8 +382,7 @@ onUnmounted(stopPolling)
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur);
   -webkit-backdrop-filter: var(--pv-glass-blur);
-  border: 1px solid var(--pv-glass-line);
-  box-shadow: var(--pv-glass-shadow), var(--pv-glass-ring);
+  box-shadow: var(--pv-glass-shadow);
 }
 @media (max-width: 768px) {
   .app-header {
@@ -457,16 +454,18 @@ onUnmounted(stopPolling)
   transition: background 0.2s, color 0.2s, box-shadow 0.2s;
 }
 .nav-menu :deep(.el-menu-item:hover) {
-  background: rgba(255, 255, 255, 0.44);
+  background: rgba(255, 255, 255, 0.28);
   color: var(--pv-ink);
 }
 .nav-menu :deep(.el-menu-item.is-active) {
-  background-color: var(--pv-glass-4);
-  background-image: var(--pv-glass-sheen);
-  border: 1px solid var(--pv-glass-line);
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
-  box-shadow: 0 6px 16px -6px rgba(23, 24, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.34);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
+  border: none;
+  box-shadow:
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.55),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    0 4px 12px -4px rgba(10, 20, 40, 0.16);
   font-weight: 600;
 }
 .right {
@@ -540,10 +539,13 @@ onUnmounted(stopPolling)
   background: var(--pv-tint);
 }
 .drawer-item.active {
-  background-color: var(--pv-glass-4);
-  border: 1px solid var(--pv-glass-line);
+  background-color: rgba(255, 255, 255, 0.4);
+  border: none;
   font-weight: 600;
-  box-shadow: 0 6px 16px -6px rgba(23, 24, 28, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.55),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.3),
+    0 4px 12px -6px rgba(10, 20, 40, 0.18);
 }
 .drawer-item.danger {
   color: var(--el-color-danger);

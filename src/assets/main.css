@@ -5,76 +5,92 @@
 }
 
 /* ==========================================================================
-   PetVerse 设计系统 · 毛玻璃（Glassmorphism）
+   PetVerse 设计系统 · iOS 液态玻璃（Liquid Glass）
    --------------------------------------------------------------------------
-   材质配方：半透明填充 + backdrop-filter 磨砂 + 1px 高光描边 + 柔和多层投影。
-   四层纵深（由薄到厚）：
-     L1 页面级面板 .44 → L2 内容卡片 .56 → L3 浮层/弹窗 .82 → L4 输入控件 .88
-   描边永远是「内侧白高光 + 外侧冷灰细线」的双边结构：
-     内侧 white .78 让玻璃有厚度，外侧中性灰 .34 让玻璃在纯色底上仍有轮廓。
-
-   背景策略：全站统一中性纯色（无渐变），玻璃的层次完全靠
-   「半透明 + 高光描边 + 投影」立住。
+   配方复刻自 elysia395/dsh-wallpaper-engine 的 glass 子包，当前档位（截图选定）：
+     浅色 · 玻璃透明度 10% · 模糊 0px · 边缘折射开 · 指针追光关
+   页面背景保持项目原有的中性纯色，不改动。
+   材质由五件事叠成：
+     1) 可读性下限色打底（45%），保证最花的壁纸上文字依旧可读；
+     2) 玻璃色按透明度混入（10%），透明度只调节下限之上那部分；
+     3) 背景滤镜链 blur(0px) saturate(1.8) brightness(1.04) contrast(1.01)；
+     4) 顶部釉光渐变 + 发丝边内高光（顶白 / 左冷白 / 底淡蓝）；
+     5) 边缘折射由 utils/glassOptics.js 注入 SVG 位移滤镜（canvas 位移贴图）。
+   四层纵深（由薄到厚）层权重 0.9 / 1.0 / 1.1 / 1.2。
    ========================================================================== */
 :root {
   color-scheme: light;
 
   /* ---------- 文字 ---------- */
-  --pv-ink: #14161c;
-  --pv-ink-soft: #262a33;
-  --pv-text: #14161c;
-  /* 次级文字比纯灰更冷一点，压在磨砂上不会发灰发脏 */
-  --pv-text-secondary: #565d6b;
+  --pv-ink: #101623;
+  --pv-ink-soft: #232a38;
+  --pv-text: #101623;
+  /* 次级文字比纯灰更冷一点，压在玻璃上不发脏 */
+  --pv-text-secondary: #4a5364;
 
-  /* ---------- 页面底色：中性纯色，不做渐变 ---------- */
-  /* 偏冷一档的中性灰，白色玻璃片压上去才有 15 级左右的明度差 */
+  /* ---------- 页面底色：保持项目原有的中性纯色，不做改动 ---------- */
   --pv-bg: #e7e9ee;
   --pv-bg-solid: var(--pv-bg);
-  /* 顶栏托底色：同一个色相的半透明版本，滚过的内容会被磨砂掉，但本身仍是纯色
-     （rgba 手动对齐 --pv-bg，改底色时记得同步这里） */
   --pv-bg-scrim: rgba(231, 233, 238, 0.74);
 
-  /* ---------- 玻璃层级（透明度梯度） ----------
-     纯色底没有彩色可折射，透明度只影响"透出多少灰度"：
-     留 40% 左右已经足够读出半透明，再低就会和背景糊成一片，
-     所以整体比彩色底时期抬高一档，靠"奶白 + 高光边"来表达玻璃 */
-  --pv-glass-1: rgba(255, 255, 255, 0.44);
-  --pv-glass-2: rgba(255, 255, 255, 0.56);
-  --pv-glass-3: rgba(255, 255, 255, 0.82);
-  --pv-glass-4: rgba(255, 255, 255, 0.88);
-  --pv-glass-tint: rgba(255, 255, 255, 0.34);
+  /* ---------- 液态玻璃材质 ----------
+     透明度 / 可读性下限是两个独立旋钮：透明度只改「下限之上」的部分，
+     下限恒定，任何档位下文字都不会直接暴露给壁纸。 */
+  --pv-glass-alpha: 0.1;
+  --pv-glass-floor: 0.45;
+  --pv-glass-tint-rgb: 255 255 255;
 
-  /* 兼容既有页面对旧令牌的引用，语义等价映射到新层级 */
+  /* 四层纵深：实际覆盖 = 下限 + (1-下限) × 透明度 × 层权重 */
+  --pv-glass-1: color-mix(in srgb,
+    rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-floor) * 100%),
+    color-mix(in srgb, rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-alpha) * 0.9 * 100%), transparent)
+      calc((1 - var(--pv-glass-floor)) * 100%));
+  --pv-glass-2: color-mix(in srgb,
+    rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-floor) * 100%),
+    color-mix(in srgb, rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-alpha) * 100%), transparent)
+      calc((1 - var(--pv-glass-floor)) * 100%));
+  --pv-glass-3: color-mix(in srgb,
+    rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-floor) * 100%),
+    color-mix(in srgb, rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-alpha) * 1.1 * 100%), transparent)
+      calc((1 - var(--pv-glass-floor)) * 100%));
+  --pv-glass-4: color-mix(in srgb,
+    rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-floor) * 100%),
+    color-mix(in srgb, rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-alpha) * 1.2 * 100%), transparent)
+      calc((1 - var(--pv-glass-floor)) * 100%));
+  /* 悬停 / 聚焦档：只给交互反馈，不给正文面 */
+  --pv-glass-5: color-mix(in srgb,
+    rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-floor) * 100%),
+    color-mix(in srgb, rgb(var(--pv-glass-tint-rgb)) calc(var(--pv-glass-alpha) * 1.6 * 100%), transparent)
+      calc((1 - var(--pv-glass-floor)) * 100%));
+
+  /* 兼容既有页面对旧令牌的引用 */
+  --pv-glass-tint: rgba(255, 255, 255, 0.3);
   --pv-glass: var(--pv-glass-2);
   --pv-glass-strong: var(--pv-glass-3);
-  --pv-glass-border: rgba(255, 255, 255, 0.74);
-  --pv-surface: rgba(255, 255, 255, 0.56);
-  --pv-surface-strong: rgba(255, 255, 255, 0.8);
-  /* 内嵌小控件（chip / tag / 次级条 / hover 态）：比玻璃面稍深一点才看得见，
-     纯白半透明叠在白玻璃上等于没有反应 */
-  --pv-tint: rgba(116, 132, 160, 0.13);
-  /* 细线：比纯灰更通透，压在玻璃上不会像硬边框 */
-  --pv-border: rgba(116, 132, 160, 0.24);
+  --pv-surface: var(--pv-glass-2);
+  --pv-surface-strong: var(--pv-glass-3);
+  --pv-tint: rgba(255, 255, 255, 0.32);
+  --pv-border: rgba(110, 128, 158, 0.22);
 
-  /* ---------- 边框高光 ---------- */
-  --pv-glass-line: rgba(255, 255, 255, 0.78);
-  /* 纯色底上没有彩色可借，白描边会融进白玻璃，边界全靠这圈外描边，
-     所以要比彩色背景时更实一档 */
-  --pv-glass-hairline: rgba(96, 112, 142, 0.34);
-  /* 左上到右下的高光扫光，玻璃的“反光面” */
-  /* 注意：这层是叠在 background-color 之上的，
-     峰值只取 0.34，否则与底色叠加后透明度会一路逼近不透明，玻璃就变成实心白 */
+  /* ---------- 发丝边（inset 高光，代替实线描边） ---------- */
+  --pv-glass-line: rgba(255, 255, 255, 0.42);
+  --pv-glass-hairline: rgba(110, 128, 158, 0.2);
+  --pv-glass-edge:
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.66),
+    inset 1px 0 0.7px rgba(224, 248, 255, 0.25),
+    inset 0 -1px 0.8px rgba(166, 213, 240, 0.24);
+  /* 顶部釉光：让平面变成「湿的玻璃」 */
   --pv-glass-sheen: linear-gradient(
-    158deg,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(255, 255, 255, 0.08) 36%,
-    rgba(255, 255, 255, 0) 62%
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 38%,
+    rgba(255, 255, 255, 0.02) 100%
   );
 
-  /* ---------- 模糊 ---------- */
-  --pv-glass-blur: blur(24px) saturate(180%);
-  --pv-glass-blur-sm: blur(12px) saturate(170%);
-  --pv-glass-blur-lg: blur(36px) saturate(180%);
+  /* ---------- 背景滤镜链（模糊 0px 档位） ---------- */
+  --pv-glass-blur: blur(0px) saturate(1.8) brightness(1.04) contrast(1.01);
+  --pv-glass-blur-sm: blur(0px) saturate(1.6) brightness(1.03) contrast(1.01);
+  --pv-glass-blur-lg: blur(0px) saturate(1.8) brightness(1.04) contrast(1.01);
 
   /* ---------- 圆角 ---------- */
   --pv-radius-sm: 14px;
@@ -82,19 +98,16 @@
   --pv-radius-lg: 28px;
 
   /* ---------- 阴影 ---------- */
-  --pv-shadow-sm: 0 2px 8px rgba(24, 32, 48, 0.07);
-  --pv-shadow: 0 16px 36px -12px rgba(24, 32, 48, 0.22), 0 2px 8px rgba(24, 32, 48, 0.06);
-  --pv-shadow-lg: 0 34px 76px -20px rgba(24, 32, 48, 0.32), 0 10px 26px rgba(24, 32, 48, 0.1);
+  --pv-shadow-sm: 0 2px 8px rgba(15, 26, 50, 0.06);
+  --pv-shadow: 0 16px 40px -16px rgba(15, 26, 50, 0.22), 0 2px 8px rgba(15, 26, 50, 0.06);
+  --pv-shadow-lg: 0 34px 80px -24px rgba(15, 26, 50, 0.3), 0 10px 26px rgba(15, 26, 50, 0.08);
 
-  /* 玻璃整体投影：外投影给纵深，两条 inset 给“厚度” */
-  --pv-glass-shadow: var(--pv-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
-  --pv-glass-shadow-lg: var(--pv-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
-  /* 外描边环：白色边框之外再补一圈中性细线，浅色背景上才看得见玻璃边界 */
-  --pv-glass-ring: 0 0 0 1px var(--pv-glass-hairline);
+  /* 玻璃整体投影：外投影给纵深，发丝边给厚度 */
+  --pv-glass-shadow: var(--pv-shadow), var(--pv-glass-edge);
+  --pv-glass-shadow-lg: var(--pv-shadow-lg), var(--pv-glass-edge);
+  --pv-glass-ring: 0 0 0 0.5px rgba(110, 128, 158, 0.16);
 
-  /* ---------- 墨色玻璃（参考截图的深色磨砂材质） ---------- */
+  /* ---------- 墨色玻璃（深色强调面，保留） ---------- */
   --pv-ink-glass: linear-gradient(
     150deg,
     rgba(38, 42, 54, 0.82) 0%,
@@ -126,35 +139,35 @@ html:root {
   --el-bg-color: var(--pv-glass-3);
   --el-bg-color-page: transparent;
   --el-bg-color-overlay: var(--pv-glass-4);
-  --el-fill-color-blank: rgba(255, 255, 255, 0.62);
-  --el-fill-color: rgba(255, 255, 255, 0.44);
-  --el-fill-color-light: rgba(255, 255, 255, 0.34);
-  --el-fill-color-lighter: rgba(255, 255, 255, 0.26);
-  --el-fill-color-extra-light: rgba(255, 255, 255, 0.18);
-  --el-fill-color-dark: rgba(255, 255, 255, 0.55);
-  --el-fill-color-darker: rgba(255, 255, 255, 0.62);
+  --el-fill-color-blank: var(--pv-glass-4);
+  --el-fill-color: rgba(110, 128, 158, 0.1);
+  --el-fill-color-light: rgba(110, 128, 158, 0.08);
+  --el-fill-color-lighter: rgba(110, 128, 158, 0.06);
+  --el-fill-color-extra-light: rgba(110, 128, 158, 0.04);
+  --el-fill-color-dark: rgba(110, 128, 158, 0.14);
+  --el-fill-color-darker: rgba(110, 128, 158, 0.18);
 
-  --el-border-color: rgba(116, 132, 160, 0.28);
-  --el-border-color-light: rgba(116, 132, 160, 0.2);
-  --el-border-color-lighter: rgba(116, 132, 160, 0.16);
-  --el-border-color-extra-light: rgba(116, 132, 160, 0.12);
+  --el-border-color: rgba(110, 128, 158, 0.3);
+  --el-border-color-light: rgba(110, 128, 158, 0.22);
+  --el-border-color-lighter: rgba(110, 128, 158, 0.16);
+  --el-border-color-extra-light: rgba(110, 128, 158, 0.1);
 
-  --el-text-color-primary: #14161c;
-  --el-text-color-regular: #333845;
-  --el-text-color-secondary: #565d6b;
-  --el-text-color-placeholder: #788091;
+  --el-text-color-primary: #101623;
+  --el-text-color-regular: #2f3644;
+  --el-text-color-secondary: #4a5364;
+  --el-text-color-placeholder: #6b7383;
 
-  --el-mask-color: rgba(18, 22, 32, 0.34);
-  --el-overlay-color-lighter: rgba(18, 22, 32, 0.26);
-  --el-overlay-color-light: rgba(18, 22, 32, 0.36);
+  --el-mask-color: rgba(16, 24, 42, 0.32);
+  --el-overlay-color-lighter: rgba(16, 24, 42, 0.24);
+  --el-overlay-color-light: rgba(16, 24, 42, 0.34);
 
   --el-box-shadow: var(--pv-shadow);
   --el-box-shadow-light: var(--pv-shadow-sm);
-  --el-box-shadow-lighter: 0 4px 14px rgba(24, 32, 48, 0.07);
+  --el-box-shadow-lighter: 0 4px 14px rgba(15, 26, 50, 0.06);
   --el-box-shadow-dark: var(--pv-shadow-lg);
 
-  --el-skeleton-color: rgba(255, 255, 255, 0.5);
-  --el-skeleton-to-color: rgba(206, 216, 233, 0.5);
+  --el-skeleton-color: rgba(255, 255, 255, 0.42);
+  --el-skeleton-to-color: rgba(206, 216, 233, 0.45);
 }
 
 html,
@@ -180,14 +193,9 @@ body {
 }
 
 /* ==========================================================================
-   页面背景：中性纯色（见 html 的 background，此处不再叠渐变层）
-   --------------------------------------------------------------------------
-   登录后的界面不做渐变，用一块干净的中性灰当底。
-   玻璃的层次靠三件事立住，而不是靠背景花哨：
-     1) 半透明填充 → 能看到底色透过来的那一点点灰，玻璃才有“后面还有东西”的感觉；
-     2) 内侧白高光 + 外侧冷灰细线的双边描边 → 轮廓清晰，不会糊进背景；
-     3) 分层投影 → 浮层与卡片之间有明确的纵深。
-   登录/注册页同样遵守这一条，不做任何彩色色场。
+   页面背景：保持项目原有的中性纯色（见 html 的 background）
+   玻璃的层次靠「半透明 + 釉光 + 发丝边 + 边缘折射 + 投影」立住，
+   背景本身不做任何改动。
    ========================================================================== */
 
 /* 极细颗粒：纯色底上的“材质感”，避免大面积死平；
@@ -255,15 +263,15 @@ a:hover {
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur);
   -webkit-backdrop-filter: var(--pv-glass-blur);
-  border: 1px solid var(--pv-glass-line);
+  border: none;
   border-radius: var(--pv-radius);
-  box-shadow: var(--pv-glass-shadow), var(--pv-glass-ring);
+  box-shadow: var(--pv-glass-shadow);
 }
 
 /* 抬升一层：用于需要脱离页面底的悬浮块 */
 .pv-glass--raised {
   background-color: var(--pv-glass-3);
-  box-shadow: var(--pv-glass-shadow-lg), var(--pv-glass-ring);
+  box-shadow: var(--pv-glass-shadow-lg);
 }
 
 /* 墨色玻璃：截图同款深色磨砂，只给强调区域用 */
@@ -328,19 +336,19 @@ body .pv-glass-ink .el-tag {
 /* ---------- 卡片 ---------- */
 body .el-card {
   --el-card-bg-color: var(--pv-glass-2);
-  --el-card-border-color: var(--pv-glass-line);
+  --el-card-border-color: transparent;
   --el-card-border-radius: var(--pv-radius);
   background-color: var(--pv-glass-2);
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur);
   -webkit-backdrop-filter: var(--pv-glass-blur);
-  border: 1px solid var(--pv-glass-line);
+  border: none;
   border-radius: var(--pv-radius);
-  box-shadow: var(--pv-glass-shadow), var(--pv-glass-ring);
+  box-shadow: var(--pv-glass-shadow);
   color: var(--pv-text);
 }
 body .el-card__header {
-  border-bottom: 1px solid rgba(116, 132, 160, 0.16);
+  border-bottom: 1px solid rgba(110, 128, 158, 0.14);
   padding: 16px 20px;
 }
 
@@ -353,8 +361,8 @@ body .el-dialog {
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur-lg);
   -webkit-backdrop-filter: var(--pv-glass-blur-lg);
-  border: 1px solid var(--pv-glass-line);
-  box-shadow: var(--pv-glass-shadow-lg), var(--pv-glass-ring);
+  border: none;
+  box-shadow: var(--pv-glass-shadow-lg);
   color: var(--pv-text);
 }
 body .el-dialog__title {
@@ -374,17 +382,16 @@ body .el-message-box {
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur-lg);
   -webkit-backdrop-filter: var(--pv-glass-blur-lg);
-  border: 1px solid var(--pv-glass-line);
+  border: none;
   border-radius: var(--pv-radius-lg);
-  box-shadow: var(--pv-glass-shadow-lg), var(--pv-glass-ring);
+  box-shadow: var(--pv-glass-shadow-lg);
   padding: 22px 24px;
 }
 
-/* 遮罩：不要死黑，给一层薄雾，弹窗仍能透出页面色彩 */
+/* 遮罩：一层薄雾。不加 backdrop-filter —— 祖先的滤镜会切断
+   弹窗自身的边缘折射（backdrop 被重新定根），玻璃就失去液态边缘 */
 body .el-overlay {
-  background-color: rgba(18, 22, 32, 0.26);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background-color: rgba(16, 24, 42, 0.3);
 }
 
 /* ---------- 抽屉 ---------- */
@@ -394,7 +401,7 @@ body .el-drawer {
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur-lg);
   -webkit-backdrop-filter: var(--pv-glass-blur-lg);
-  border-left: 1px solid var(--pv-glass-line);
+  border-left: none;
   box-shadow: var(--pv-glass-shadow-lg);
   color: var(--pv-text);
 }
@@ -409,13 +416,13 @@ body .el-popper.is-light {
   background: var(--pv-glass-4);
   backdrop-filter: var(--pv-glass-blur);
   -webkit-backdrop-filter: var(--pv-glass-blur);
-  border: 1px solid var(--pv-glass-line);
+  border: none;
   border-radius: var(--pv-radius-sm);
-  box-shadow: var(--pv-glass-shadow-lg), var(--pv-glass-ring);
+  box-shadow: var(--pv-glass-shadow-lg);
 }
 body .el-popper.is-light > .el-popper__arrow::before {
   background: var(--pv-glass-4);
-  border-color: var(--pv-glass-line);
+  border-color: transparent;
 }
 body .el-dropdown-menu {
   background-color: transparent;
@@ -428,12 +435,12 @@ body .el-dropdown-menu__item {
 }
 body .el-dropdown-menu__item:not(.is-disabled):hover,
 body .el-dropdown-menu__item:not(.is-disabled):focus {
-  background-color: rgba(255, 255, 255, 0.62);
+  background-color: rgba(255, 255, 255, 0.45);
   color: var(--pv-ink);
 }
 body .el-select-dropdown__item.is-hovering,
 body .el-select-dropdown__item:hover {
-  background-color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.45);
 }
 body .el-select-dropdown__item.is-selected {
   color: var(--pv-ink);
@@ -445,7 +452,7 @@ body .el-menu {
   background-color: transparent;
   border-bottom: none;
   --el-menu-bg-color: transparent;
-  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.55);
+  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.4);
 }
 
 /* ==========================================================================
@@ -453,55 +460,55 @@ body .el-menu {
    ========================================================================== */
 body .el-input__wrapper,
 body .el-select__wrapper {
-  background-color: rgba(255, 255, 255, 0.58);
+  background-color: var(--pv-glass-4);
   backdrop-filter: var(--pv-glass-blur-sm);
   -webkit-backdrop-filter: var(--pv-glass-blur-sm);
   border-radius: var(--pv-radius-sm);
-  box-shadow: 0 0 0 1px rgba(116, 132, 160, 0.26) inset,
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 0.5px rgba(110, 128, 158, 0.26) inset,
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.55);
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 body .el-textarea__inner {
-  background-color: rgba(255, 255, 255, 0.58);
+  background-color: var(--pv-glass-4);
   backdrop-filter: var(--pv-glass-blur-sm);
   -webkit-backdrop-filter: var(--pv-glass-blur-sm);
   border-radius: var(--pv-radius-sm);
-  box-shadow: 0 0 0 1px rgba(116, 132, 160, 0.26) inset,
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 0.5px rgba(110, 128, 158, 0.26) inset,
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.55);
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
   padding: 8px 12px;
 }
 body .el-input__wrapper:hover,
 body .el-select__wrapper:hover,
 body .el-textarea__inner:hover {
-  background-color: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 0 0 1px rgba(116, 132, 160, 0.36) inset,
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background-color: var(--pv-glass-5);
+  box-shadow: 0 0 0 0.5px rgba(110, 128, 158, 0.34) inset,
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.66);
 }
 body .el-input__wrapper.is-focus,
 body .el-select__wrapper.is-focused,
 body .el-textarea__inner:focus {
-  background-color: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 0 0 1px var(--pv-ink) inset, 0 0 0 4px rgba(23, 24, 28, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  background-color: var(--pv-glass-5);
+  box-shadow: 0 0 0 1px var(--pv-ink) inset, 0 0 0 4px rgba(16, 22, 35, 0.06),
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.7);
 }
 body .el-input.is-disabled .el-input__wrapper,
 body .el-textarea.is-disabled .el-textarea__inner {
-  background-color: rgba(255, 255, 255, 0.3);
-  box-shadow: 0 0 0 1px rgba(116, 132, 160, 0.16) inset;
+  background-color: var(--pv-glass-1);
+  box-shadow: 0 0 0 0.5px rgba(110, 128, 158, 0.16) inset;
 }
 
 /* 数字输入：沿用输入框材质，两侧按钮透明 */
 body .el-input-number__decrease,
 body .el-input-number__increase {
-  background-color: rgba(255, 255, 255, 0.42);
-  border-color: rgba(116, 132, 160, 0.2);
+  background-color: var(--pv-glass-2);
+  border-color: rgba(110, 128, 158, 0.2);
 }
 
-/* 单选 / 复选：外圈保持不透明白，压在磨砂上依然清晰 */
+/* 单选 / 复选：外圈保持不透明白，压在玻璃上依然清晰 */
 body .el-radio-button__inner {
-  background-color: rgba(255, 255, 255, 0.46);
-  border-color: rgba(116, 132, 160, 0.24);
+  background-color: var(--pv-glass-2);
+  border-color: rgba(110, 128, 158, 0.24);
   color: var(--pv-text);
   box-shadow: none;
 }
@@ -514,8 +521,8 @@ body .el-radio-button__original-radio:checked + .el-radio-button__inner {
 
 body .el-checkbox__inner,
 body .el-radio__inner {
-  background-color: rgba(255, 255, 255, 0.85);
-  border-color: rgba(116, 132, 160, 0.4);
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(110, 128, 158, 0.4);
 }
 body .el-checkbox__label,
 body .el-radio__label {
@@ -525,6 +532,7 @@ body .el-radio__label {
 /* 日期选择面板 */
 body .el-picker-panel {
   background-color: var(--pv-glass-4);
+  background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur);
   -webkit-backdrop-filter: var(--pv-glass-blur);
   border-radius: var(--pv-radius-sm);
@@ -536,15 +544,15 @@ body .el-date-table td.available:hover {
 
 /* 上传：拖拽区融入玻璃，不做实心白块 */
 body .el-upload-dragger {
-  background-color: rgba(255, 255, 255, 0.34);
-  border: 1px dashed rgba(116, 132, 160, 0.38);
+  background-color: var(--pv-glass-1);
+  border: 1px dashed rgba(110, 128, 158, 0.38);
   border-radius: var(--pv-radius);
   backdrop-filter: var(--pv-glass-blur-sm);
   -webkit-backdrop-filter: var(--pv-glass-blur-sm);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 body .el-upload-dragger:hover {
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: var(--pv-glass-3);
   border-color: var(--pv-ink);
 }
 body .el-upload-list__item {
@@ -552,7 +560,7 @@ body .el-upload-list__item {
   transition: background-color 0.2s ease;
 }
 body .el-upload-list__item:hover {
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: var(--pv-glass-3);
 }
 
 /* ==========================================================================
@@ -603,17 +611,17 @@ body .el-button--danger:not(.is-plain):not(.is-text):not(.is-link):hover {
 
 /* 次级按钮：同样做成小玻璃片 */
 body .el-button--default:not(.is-disabled):not(.is-text):not(.is-link):not(.is-plain) {
-  background-color: rgba(255, 255, 255, 0.56);
-  border-color: rgba(116, 132, 160, 0.24);
+  background-color: var(--pv-glass-4);
+  border-color: rgba(110, 128, 158, 0.18);
   backdrop-filter: var(--pv-glass-blur-sm);
   -webkit-backdrop-filter: var(--pv-glass-blur-sm);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(24, 32, 48, 0.04);
+  box-shadow: inset 0 1px 0.7px rgba(248, 255, 255, 0.6), 0 1px 2px rgba(15, 26, 50, 0.04);
   color: var(--pv-text);
 }
 body .el-button--default:not(.is-disabled):not(.is-text):not(.is-link):not(.is-plain):hover,
 body .el-button--default:not(.is-disabled):not(.is-text):not(.is-link):not(.is-plain):focus {
-  background-color: rgba(255, 255, 255, 0.85);
-  border-color: rgba(116, 132, 160, 0.36);
+  background-color: var(--pv-glass-5);
+  border-color: rgba(110, 128, 158, 0.3);
   color: var(--pv-ink);
   transform: translateY(-1px);
 }
@@ -624,15 +632,15 @@ body .el-button--default:not(.is-disabled):not(.is-text):not(.is-link):not(.is-p
 body .el-table {
   --el-table-bg-color: transparent;
   --el-table-tr-bg-color: transparent;
-  --el-table-header-bg-color: rgba(255, 255, 255, 0.42);
-  --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.5);
-  --el-table-border-color: rgba(116, 132, 160, 0.16);
-  --el-table-header-text-color: #3a4050;
+  --el-table-header-bg-color: rgba(110, 128, 158, 0.1);
+  --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.32);
+  --el-table-border-color: rgba(110, 128, 158, 0.16);
+  --el-table-header-text-color: #333a48;
   --el-table-text-color: var(--pv-text);
   background-color: transparent;
 }
 body .el-table th.el-table__cell {
-  background-color: rgba(255, 255, 255, 0.42);
+  background-color: rgba(110, 128, 158, 0.1);
   font-weight: 600;
 }
 body .el-table tr,
@@ -653,9 +661,9 @@ body .el-table .cell {
 }
 
 body .el-tag {
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
+  box-shadow: inset 0 1px 0.7px rgba(248, 255, 255, 0.5);
   border-radius: 999px;
 }
 
@@ -682,7 +690,7 @@ body .el-tabs__item:hover {
 
 body .el-pagination {
   --el-pagination-bg-color: transparent;
-  --el-pagination-button-bg-color: rgba(255, 255, 255, 0.5);
+  --el-pagination-button-bg-color: var(--pv-glass-4);
   --el-pagination-hover-color: var(--pv-ink);
   color: var(--pv-text-secondary);
 }
@@ -692,7 +700,7 @@ body .el-pagination .el-pager li,
 body .el-pagination.is-background .btn-prev,
 body .el-pagination.is-background .btn-next,
 body .el-pagination.is-background .el-pager li {
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: var(--pv-glass-4);
   border-radius: 9px;
   color: var(--pv-text);
 }
@@ -706,7 +714,7 @@ body .el-pagination.is-background .btn-next.is-active {
 }
 
 body .el-progress-bar__outer {
-  background-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(110, 128, 158, 0.16);
 }
 
 body .el-empty__description p {
@@ -726,11 +734,12 @@ body .el-collapse-item__wrap {
    ========================================================================== */
 body .el-message {
   --el-message-bg-color: var(--pv-glass-4);
-  --el-message-border-color: var(--pv-glass-line);
+  --el-message-border-color: transparent;
   background-color: var(--pv-glass-4);
+  background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur);
   -webkit-backdrop-filter: var(--pv-glass-blur);
-  border: 1px solid var(--pv-glass-line);
+  border: none;
   border-radius: var(--pv-radius-sm);
   box-shadow: var(--pv-glass-shadow-lg);
   color: var(--pv-text);
@@ -739,14 +748,15 @@ body .el-message--success,
 body .el-message--warning,
 body .el-message--error,
 body .el-message--info {
-  border-color: var(--pv-glass-line);
+  border-color: transparent;
 }
 
 body .el-notification {
   background-color: var(--pv-glass-4);
+  background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur-lg);
   -webkit-backdrop-filter: var(--pv-glass-blur-lg);
-  border: 1px solid var(--pv-glass-line);
+  border: none;
   border-radius: var(--pv-radius);
   box-shadow: var(--pv-glass-shadow-lg);
 }
@@ -759,24 +769,24 @@ body .el-notification__content {
 
 body .el-alert {
   border-radius: var(--pv-radius-sm);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
+  border: 0.5px solid rgba(255, 255, 255, 0.45);
 }
 /* EP 的 is-light 变体用不透明的 light-9 铺底，压在玻璃卡上会像一块贴纸；
-   统一换成半透明白，语义交给图标与文字颜色表达 */
+   统一换成半透明玻璃，语义交给图标与文字颜色表达 */
 body .el-alert.is-light {
-  background-color: rgba(255, 255, 255, 0.52);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background-color: var(--pv-glass-3);
+  box-shadow: inset 0 1px 0.7px rgba(248, 255, 255, 0.55);
 }
 body .el-alert .el-alert__title {
   font-weight: 600;
 }
 
 body .el-loading-mask {
-  background-color: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background-color: var(--pv-glass-2);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
 }
 
 body .el-tooltip__popper.is-dark {
@@ -808,7 +818,7 @@ body .el-image img {
 
 /* 键盘可达性：玻璃背景下默认轮廓几乎不可见，统一成墨色细环 */
 :focus-visible {
-  outline: 2px solid rgba(23, 24, 28, 0.55);
+  outline: 2px solid rgba(16, 22, 35, 0.5);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -871,11 +881,11 @@ body {
    移动端全局适配（≤768px 视口）
    ========================================================================== */
 @media (max-width: 768px) {
-  /* 窄屏 GPU 预算紧张：降低模糊半径与饱和度，观感几乎无损但明显省电 */
+  /* 窄屏维持同一材质档位（0px 模糊），只收圆角；饱和度略降省电 */
   :root {
-    --pv-glass-blur: blur(16px) saturate(165%);
-    --pv-glass-blur-sm: blur(10px) saturate(160%);
-    --pv-glass-blur-lg: blur(20px) saturate(165%);
+    --pv-glass-blur: blur(0px) saturate(1.7) brightness(1.04) contrast(1.01);
+    --pv-glass-blur-sm: blur(0px) saturate(1.5) brightness(1.03) contrast(1.01);
+    --pv-glass-blur-lg: blur(0px) saturate(1.7) brightness(1.04) contrast(1.01);
     --pv-radius: 18px;
     --pv-radius-lg: 24px;
   }

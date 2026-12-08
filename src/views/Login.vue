@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
     <!-- 右：登录卡 -->
     <main class="form-side">
       <div ref="tiltRef" class="card-tilt">
-        <section class="glass-card">
+        <section class="glass-card" data-pv-optics>
           <span class="card-glare" aria-hidden="true"></span>
           <h2 class="card-title">欢迎回来</h2>
           <p class="card-sub">登录你的宠物社交空间</p>
@@ -466,11 +466,11 @@ onBeforeUnmount(() => {
   display: block;
   padding: 5px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 16px 40px rgba(60, 66, 90, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  background-color: var(--pv-glass-3);
+  background-image: var(--pv-glass-sheen);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
+  box-shadow: var(--pv-glass-shadow-lg);
 }
 .glass-tile img {
   width: 100%;
@@ -515,16 +515,19 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   font-size: 13px;
   color: var(--pv-ink-soft);
-  background: rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 6px 18px rgba(60, 66, 90, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  background-color: var(--pv-glass-2);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
+  border: none;
+  box-shadow:
+    inset 0 1px 0.7px rgba(248, 255, 255, 0.55),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.3),
+    0 6px 18px -8px rgba(15, 26, 50, 0.2);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 .glass-chip:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(60, 66, 90, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  background-color: var(--pv-glass-3);
 }
 
 /* 品牌区装饰玻璃球：外层吃视差（两球方向相反），内层保留原有浮动 */
@@ -604,8 +607,8 @@ onBeforeUnmount(() => {
   background-image: var(--pv-glass-sheen);
   backdrop-filter: var(--pv-glass-blur-lg);
   -webkit-backdrop-filter: var(--pv-glass-blur-lg);
-  border: 1px solid var(--pv-glass-line);
-  box-shadow: var(--pv-glass-shadow-lg), var(--pv-glass-ring);
+  border: none;
+  box-shadow: var(--pv-glass-shadow-lg);
   overflow: hidden;
   animation: card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -641,21 +644,22 @@ onBeforeUnmount(() => {
 
 /* 玻璃输入框 */
 .glass-form :deep(.el-input__wrapper) {
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 0 0 1px rgba(23, 24, 28, 0.08);
+  background: var(--pv-glass-4);
+  backdrop-filter: var(--pv-glass-blur-sm);
+  -webkit-backdrop-filter: var(--pv-glass-blur-sm);
+  box-shadow: inset 0 0 0 0.5px rgba(16, 22, 35, 0.08);
   border-radius: 14px;
-  backdrop-filter: blur(8px);
   transition: all 0.25s ease;
 }
 .glass-form :deep(.el-input__wrapper:hover) {
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 0 0 1px rgba(23, 24, 28, 0.16);
+  background: var(--pv-glass-5);
+  box-shadow: inset 0 0 0 0.5px rgba(16, 22, 35, 0.16);
 }
 .glass-form :deep(.el-input__wrapper.is-focus) {
-  background: #fff;
+  background: var(--pv-glass-5);
   box-shadow:
     inset 0 0 0 1px var(--pv-ink),
-    0 0 0 4px rgba(23, 24, 28, 0.06);
+    0 0 0 4px rgba(16, 22, 35, 0.06);
 }
 .glass-form :deep(.el-input__inner) {
   color: var(--pv-ink);
