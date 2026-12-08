@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { getSeckillResult, seckillOrder } from '@/api/activity'
 import { getToken } from '@/utils/auth'
 
@@ -105,7 +105,19 @@ const handleSeckill = async () => {
     pollResult(data.token)
   } catch (e) {
     // 后端业务码已区分：已售罄 / 未开始 / 已结束 / 超出限购 / 请求过快
-    ElMessage.error(e?.message || '秒杀失败，请稍后再试')
+    const message = e?.message || '秒杀失败，请稍后再试'
+    // 名下有未支付的秒杀订单：给个直达订单列表的入口，避免误以为被剥夺了参与资格
+    if (message.includes('未支付')) {
+      ElMessageBox.confirm(message, '暂时无法重复参与', {
+        confirmButtonText: '去支付',
+        cancelButtonText: '知道了',
+        type: 'warning',
+      })
+        .then(() => router.push('/shop/orders'))
+        .catch(() => {})
+      return
+    }
+    ElMessage.error(message)
   } finally {
     submitting.value = false
   }
