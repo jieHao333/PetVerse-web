@@ -53,17 +53,17 @@ const toggleItem = (item, checked) => {
   }
 }
 
-// 店内全选/取消全选
+// 店内全选/取消全选（秒杀商品不支持购物车结算，不参与全选）
 const toggleGroup = (group, checked) => {
   for (const item of group.items) {
-    if (item.valid) {
+    if (item.valid && !item.seckill) {
       toggleItem(item, checked)
     }
   }
 }
 
 const isGroupAllChecked = (group) => {
-  const validItems = group.items.filter((it) => it.valid)
+  const validItems = group.items.filter((it) => it.valid && !it.seckill)
   return validItems.length > 0 && validItems.every((it) => isChecked(it))
 }
 
@@ -100,8 +100,46 @@ const onRemove = async (item) => {
 
 const checkedItems = computed(() => items.value.filter((it) => isChecked(it)))
 
+/* ==================== 活动价（与后端下单口径一致） ==================== */
+
+// 成交单价：参与活动且有活动价时按活动价，否则按商品售价
+const unitPriceOf = (item) => {
+  const activityPrice = item.activityPrice != null ? Number(item.activityPrice) : null
+  return activityPrice != null && !Number.isNaN(activityPrice) ? activityPrice : Number(item.price)
+}
+
+// 是否展示「活动价 + 划线原价」：只有活动价严格低于原价时才展示，满减活动不会重复显示原价
+const showActivityPrice = (item) => {
+  const activityPrice = item.activityPrice != null ? Number(item.activityPrice) : null
+  return activityPrice != null && !Number.isNaN(activityPrice) && activityPrice < Number(item.price)
+}
+
+// 活动标签文案：秒杀 / 满减 / 活动价
+const activityLabel = (item) => {
+  if (item.seckill) return '秒杀'
+  return item.activityType === 2 ? '满减' : '活动价'
+}
+
+// 购买数量上限：库存与活动库存、每人限购取更严格者
+const maxQuantityOf = (item) => {
+  let max = Math.max(Number(item.stock) || 0, 0)
+  if (item.activityId) {
+    const activityStock = Number(item.activityStock)
+    if (item.activityStock != null && !Number.isNaN(activityStock)) max = Math.min(max, activityStock)
+    const limit = Number(item.limitPerUser)
+    if (Number.isFinite(limit) && limit > 0) max = Math.min(max, limit)
+  }
+  return Math.max(max, 1)
+}
+
+// 勾选条目所属活动：全部同属一个活动时返回该活动ID，无活动返回空串，混合（多活动/活动+非活动）返回 null
+const checkedActivityId = computed(() => {
+  const ids = new Set(checkedItems.value.map((it) => (it.activityId ? String(it.activityId) : '')))
+  return ids.size === 1 ? Array.from(ids)[0] : null
+})
+
 const totalAmount = computed(() =>
-  checkedItems.value.reduce((sum, it) => sum + Number(it.price) * it.quantity, 0).toFixed(2),
+  checkedItems.value.reduce((sum, it) => sum + unitPriceOf(it) * it.quantity, 0).toFixed(2),
 )
 
 /* ==================== 结算下单 ==================== */
@@ -119,7 +157,8 @@ const loadAvailableCoupons = async () => {
   const products = checkedItems.value.map((item) => ({
     id: item.productId,
     categoryId: item.category != null ? Number(item.category) : null,
-    price: Math.round(Number(item.price) * item.quantity * 100),
+    // 券门槛按成交价（活动价优先）计算，与后端下单试算口径保持一致
+    price: Math.round(unitPriceOf(item) * item.quantity * 100),
   }))
   couponLoading.value = true
   try {
@@ -150,6 +189,16 @@ const openCheckout = async () => {
     ElMessage.warning('一次只能结算同一店铺的商品，请分批勾选')
     return
   }
+  // 秒杀商品走 Redis 预扣链路，必须在商品详情页下单，不能进购物车结算
+  if (checkedItems.value.some((it) => it.seckill)) {
+    ElMessage.warning('秒杀商品请在商品详情页下单，请从购物车移除后再结算')
+    return
+  }
+  // 活动商品必须同属一个活动才能一起结算：混合勾选时后端会按活动ID校验商品范围直接报错
+  if (checkedActivityId.value === null) {
+    ElMessage.warning('活动商品与普通商品（或不同活动）需分开结算，请分批勾选')
+    return
+  }
   remark.value = ''
   selectedCouponId.value = ''
   couponOptions.value = []
@@ -177,6 +226,8 @@ const onCreateOrder = async () => {
       cartItemIds: checkedItems.value.map((it) => it.id),
       remark: remark.value || undefined,
       userCouponId: selectedCouponId.value || undefined,
+      // 带上活动ID，后端才会按活动价计价并扣减活动库存
+      activityId: checkedActivityId.value || undefined,
     })
     ElMessage.success('订单已创建，请在支付截止时间前完成支付')
     checkoutDialog.value = false
@@ -245,7 +296,7 @@ const onPay = async () => {
             <div v-for="item in group.items" :key="item.id" class="cart-item" :class="{ invalid: !item.valid }">
               <el-checkbox
                 :model-value="isChecked(item)"
-                :disabled="!item.valid"
+                :disabled="!item.valid || item.seckill"
                 @change="(val) => toggleItem(item, val)"
               />
               <el-image :src="item.productImage || ''" fit="cover" class="item-img">
@@ -258,18 +309,36 @@ const onPay = async () => {
                 <div v-if="!item.valid" class="invalid-tip">
                   {{ item.invalidReason || '商品已失效（下架或售罄）' }}
                 </div>
-                <div class="item-price">¥{{ item.price }}</div>
+                <div v-else-if="item.seckill" class="invalid-tip">
+                  秒杀商品请到商品详情页下单
+                </div>
+                <div class="item-price">
+                  <template v-if="showActivityPrice(item)">
+                    <span class="activity-price">¥{{ item.activityPrice }}</span>
+                    <s class="origin-price">¥{{ item.price }}</s>
+                  </template>
+                  <template v-else>¥{{ item.price }}</template>
+                  <el-tag
+                    v-if="item.activityId"
+                    :type="item.activityType === 2 ? 'warning' : 'danger'"
+                    size="small"
+                    effect="dark"
+                    class="activity-tag"
+                  >
+                    {{ activityLabel(item) }}
+                  </el-tag>
+                </div>
               </div>
               <div class="item-ops">
                 <el-input-number
                   :model-value="item.quantity"
                   :min="1"
-                  :max="Math.max(item.stock || 1, 1)"
+                  :max="maxQuantityOf(item)"
                   :disabled="!item.valid"
                   size="small"
                   @change="(val) => val && onQuantityChange(item, val)"
                 />
-                <div class="item-subtotal">¥{{ (Number(item.price) * item.quantity).toFixed(2) }}</div>
+                <div class="item-subtotal">¥{{ (unitPriceOf(item) * item.quantity).toFixed(2) }}</div>
                 <el-button type="danger" link @click="onRemove(item)">删除</el-button>
               </div>
             </div>
@@ -297,8 +366,16 @@ const onPay = async () => {
       <div class="confirm-body">
         <div class="confirm-shop">🏪 {{ checkedItems[0]?.shopName }} · 到店自取</div>
         <div v-for="item in checkedItems" :key="item.id" class="confirm-item">
-          <span class="confirm-name">{{ item.productName }} × {{ item.quantity }}</span>
-          <span class="confirm-amount">¥{{ (Number(item.price) * item.quantity).toFixed(2) }}</span>
+          <span class="confirm-name">
+            {{ item.productName }} × {{ item.quantity }}
+            <el-tag v-if="item.activityId" :type="item.activityType === 2 ? 'warning' : 'danger'" size="small" effect="plain">
+              {{ activityLabel(item) }}
+            </el-tag>
+          </span>
+          <span class="confirm-amount">¥{{ (unitPriceOf(item) * item.quantity).toFixed(2) }}</span>
+        </div>
+        <div v-if="checkedActivityId" class="confirm-activity">
+          活动商品按活动价结算，满减优惠在提交订单时自动计算
         </div>
         <div class="confirm-coupon">
           <span class="confirm-coupon-label">优惠券</span>
@@ -451,6 +528,23 @@ const onPay = async () => {
   margin-top: 6px;
   color: var(--pv-text-secondary);
   font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.activity-price {
+  color: #d4380d;
+  font-weight: 700;
+  font-size: 15px;
+}
+.origin-price {
+  color: var(--pv-text-secondary);
+  font-size: 12px;
+}
+.activity-tag {
+  transform: scale(0.9);
+  transform-origin: left center;
 }
 .item-ops {
   display: flex;
@@ -523,6 +617,13 @@ const onPay = async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.confirm-activity {
+  font-size: 12px;
+  color: #d4380d;
 }
 .confirm-coupon {
   display: flex;

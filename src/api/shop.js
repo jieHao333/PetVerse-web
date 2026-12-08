@@ -104,6 +104,13 @@ export const pageMyOrders = (params) => request.get('/shop/order/page', { params
 /** 查询订单详情 */
 export const getOrderDetail = (id) => request.get(`/shop/order/${id}`)
 
+/**
+ * 查询我在某活动商品上已购买的数量（不含已取消订单）
+ * 商品详情页据此展示「还可购买 N 件」并收缩数量上限
+ */
+export const getActivityPurchased = (activityId, productId) =>
+  request.get('/shop/order/activity-purchased', { params: { activityId, productId } })
+
 /* ==================== 商品评价（买家端） ==================== */
 
 /** 发表商品评价：{ productId, rating, content }（需存在已完成订单且未评价过） */

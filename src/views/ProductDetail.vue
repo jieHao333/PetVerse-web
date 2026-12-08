@@ -1,8 +1,8 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, ShoppingCart } from '@element-plus/icons-vue'
-import { addCartItem, buyNowOrder, deleteReviewReply, getProductDetail, getReviewSummary, pageProductReviews, pageReviewReplies, payOrder, saveReviewReply } from '@/api/shop'
+import { addCartItem, buyNowOrder, deleteReviewReply, getActivityPurchased, getProductDetail, getReviewSummary, pageProductReviews, pageReviewReplies, payOrder, saveReviewReply } from '@/api/shop'
 import { queryAvailableCoupons } from '@/api/coupon'
 import { getProductActivity } from '@/api/activity'
 import SeckillButton from '@/components/SeckillButton.vue'
@@ -95,7 +95,89 @@ const loadActivity = async () => {
     // 无活动或活动服务不可用时按普通商品展示，不影响常规购买
     activity.value = null
   }
+  // 活动确定后再查已购数量，用于展示还可购买额度
+  loadPurchased()
 }
+
+/**
+ * 活动价是否直接用于本次下单：有生效活动且非秒杀
+ * （秒杀走 SeckillButton 的 Redis 预扣链路，不参与常规计价；
+ *  活动是否仍在售由后端下单时二次校验，避免客户端时钟偏差导致价格展示错误）
+ */
+const activityActive = computed(() => !!activity.value && !isSeckillProduct.value)
+
+/** 成交单价（元）：活动生效取活动价，否则取商品售价；合计、优惠券试算、下单统一以它为准 */
+const unitPrice = computed(() => {
+  if (!detail.value) return 0
+  const price = activityActive.value ? activity.value.activityPrice : detail.value.price
+  return Number(price) || 0
+})
+
+/** 活动价是否严格低于原价：满减活动通常不设折后单价，此时不展示「活动价 + 划线价」 */
+const showActivityPrice = computed(() => {
+  if (!activity.value || activity.value.activityPrice == null) return false
+  const origin = Number(activity.value.originPrice ?? detail.value?.price)
+  const price = Number(activity.value.activityPrice)
+  if (Number.isNaN(origin) || Number.isNaN(price)) return false
+  return price < origin
+})
+
+/** 可购库存：活动商品同时受商品库存与活动库存约束，取二者较小值 */
+const availableStock = computed(() => {
+  if (!detail.value) return 0
+  let stock = Math.max(Number(detail.value.stock) || 0, 0)
+  if (!activityActive.value) return stock
+  const activityStock = Number(activity.value.stock)
+  if (activity.value.stock != null && !Number.isNaN(activityStock)) {
+    stock = Math.min(stock, Math.max(activityStock, 0))
+  }
+  return stock
+})
+
+/** 购买数量上限：受可购库存、每人限购与剩余限购额度三重约束 */
+const maxQuantity = computed(() => {
+  let max = availableStock.value
+  if (activityActive.value) {
+    const limit = Number(activity.value.limitPerUser)
+    if (Number.isFinite(limit) && limit > 0) max = Math.min(max, limit)
+    if (remainingQuota.value !== null) max = Math.min(max, remainingQuota.value)
+  }
+  return Math.max(max, 1)
+})
+
+/** 我在当前活动商品上已购买的数量（游客按 0 处理） */
+const purchasedQty = ref(0)
+
+/** 限购剩余额度：活动未配置限购时返回 null 表示不限购 */
+const remainingQuota = computed(() => {
+  if (!activityActive.value) return null
+  const limit = Number(activity.value.limitPerUser)
+  if (!Number.isFinite(limit) || limit <= 0) return null
+  return Math.max(limit - purchasedQty.value, 0)
+})
+
+/** 是否已用满限购额度：用满后按钮禁用，避免走到下单才被后端拒绝 */
+const reachedLimit = computed(() => remainingQuota.value !== null && remainingQuota.value <= 0)
+
+/** 查询已购数量：后端按未取消订单汇总，真正拦截仍在下单时执行 */
+const loadPurchased = async () => {
+  purchasedQty.value = 0
+  if (!activityActive.value || !authUser.value?.id) {
+    return
+  }
+  try {
+    const purchased = await getActivityPurchased(activity.value.activityId, productId.value)
+    purchasedQty.value = Number(purchased) || 0
+  } catch {
+    // 查询失败按 0 处理，不影响正常下单（后端仍会限购校验）
+    purchasedQty.value = 0
+  }
+}
+
+// 商品详情与活动信息是两次请求，活动库存/限购到达后可能收缩上限，需要把已选数量拉回合法区间
+watch(maxQuantity, (max) => {
+  if (quantity.value > max) quantity.value = max
+})
 
 /* ==================== 加入购物车 / 立即购买 ==================== */
 
@@ -104,6 +186,12 @@ const addingCart = ref(false)
 const onAddToCart = async () => {
   if (!shopSelling.value) {
     ElMessage.warning(shopNotice.value?.title || '店铺暂不可购买')
+    return
+  }
+  // 提交前再夹一次数量，防止手动输入绕过输入框上限
+  if (quantity.value > maxQuantity.value) quantity.value = maxQuantity.value
+  if (reachedLimit.value) {
+    ElMessage.warning(`该活动商品每人限购 ${activity.value.limitPerUser} 件，你已达上限`)
     return
   }
   // 游客可浏览商品与评价，加购、下单、评价互动都需要先登录
@@ -134,7 +222,8 @@ const loadAvailableCoupons = async () => {
     {
       id: detail.value.id,
       categoryId: detail.value.category != null ? Number(detail.value.category) : null,
-      price: Math.round(Number(detail.value.price) * quantity.value * 100),
+      // 券门槛按成交价（活动价优先）计算，与后端下单试算口径保持一致
+      price: Math.round(unitPrice.value * quantity.value * 100),
     },
   ]
   couponLoading.value = true
@@ -148,7 +237,7 @@ const loadAvailableCoupons = async () => {
         discount: Number(s.discountAmount) / 100,
       }))
   } catch (e) {
-    // 优惠券试算失败不阻断下单，用户仍可按原价购买
+    // 优惠券试算失败不阻断下单，用户仍可按成交价购买
     couponOptions.value = []
   } finally {
     couponLoading.value = false
@@ -160,7 +249,19 @@ const openBuyDialog = async () => {
     ElMessage.warning(shopNotice.value?.title || '店铺暂不可购买')
     return
   }
+  if (reachedLimit.value) {
+    ElMessage.warning(`该活动商品每人限购 ${activity.value.limitPerUser} 件，你已达上限`)
+    return
+  }
+  if (quantity.value > maxQuantity.value) quantity.value = maxQuantity.value
   if (!(await requireLogin(router, route.fullPath))) return
+  // 登录后再核对一次已购数量：游客态查不到已购，登录后才知剩余额度
+  await loadPurchased()
+  if (reachedLimit.value) {
+    ElMessage.warning(`该活动商品每人限购 ${activity.value.limitPerUser} 件，你已达上限`)
+    return
+  }
+  if (quantity.value > maxQuantity.value) quantity.value = maxQuantity.value
   buyRemark.value = ''
   selectedCouponId.value = ''
   couponOptions.value = []
@@ -181,6 +282,12 @@ const paying = ref(false)
 const pendingOrder = ref(null)
 
 const onBuyNow = async () => {
+  // 提交前再夹一次数量，防止手动输入绕过输入框上限
+  if (quantity.value > maxQuantity.value) quantity.value = maxQuantity.value
+  if (reachedLimit.value) {
+    ElMessage.warning(`该活动商品每人限购 ${activity.value.limitPerUser} 件，你已达上限`)
+    return
+  }
   buying.value = true
   try {
     const order = await buyNowOrder({
@@ -188,13 +295,18 @@ const onBuyNow = async () => {
       quantity: quantity.value,
       remark: buyRemark.value || undefined,
       userCouponId: selectedCouponId.value || undefined,
+      // 带上活动ID，后端才会按活动价计价并扣减活动库存
+      activityId: activityActive.value ? activity.value.activityId : undefined,
     })
     buyDialog.value = false
     pendingOrder.value = order
     payDialog.value = true
+    // 待支付订单已占用限购额度，同步刷新还可购买数量
+    loadPurchased()
   } catch (e) {
     ElMessage.error(e.message)
     loadDetail()
+    loadPurchased()
   } finally {
     buying.value = false
   }
@@ -206,8 +318,9 @@ const onPay = async () => {
     pendingOrder.value = await payOrder(pendingOrder.value.id)
     ElMessage.success('支付成功，请凭取货码到店取货')
     payDialog.value = false
-    // 支付后库存已扣减，刷新详情
+    // 支付后库存已扣减，刷新详情与还可购买数量
     loadDetail()
+    loadActivity()
   } catch (e) {
     ElMessage.error(e.message)
   } finally {
@@ -215,9 +328,8 @@ const onPay = async () => {
   }
 }
 
-const buyTotal = computed(() =>
-  detail.value ? (Number(detail.value.price) * quantity.value).toFixed(2) : '0.00',
-)
+// 合计按成交单价计算：活动生效时用活动价，不再是商品原价
+const buyTotal = computed(() => (detail.value ? (unitPrice.value * quantity.value).toFixed(2) : '0.00'))
 
 /* ==================== 用户评价（只读展示，发表/修改在订单页的评价专用页） ==================== */
 
@@ -479,9 +591,9 @@ onMounted(() => {
                 </el-tag>
               </div>
               <div class="info-price-box">
-                <span class="price-label">{{ activity ? '活动价' : '售价' }}</span>
-                <span class="price">¥{{ activity ? activity.activityPrice : detail.price }}</span>
-                <s v-if="activity" class="origin-price">¥{{ activity.originPrice }}</s>
+                <span class="price-label">{{ showActivityPrice ? '活动价' : '售价' }}</span>
+                <span class="price">¥{{ showActivityPrice ? activity.activityPrice : detail.price }}</span>
+                <s v-if="showActivityPrice" class="origin-price">¥{{ activity.originPrice }}</s>
                 <span class="stock">库存 {{ activity ? activity.stock : detail.stock }}</span>
                 <el-tag v-if="activity" type="danger" size="small" effect="dark">{{ activity.activityName }}</el-tag>
               </div>
@@ -492,8 +604,12 @@ onMounted(() => {
               </div>
               <div class="info-buy">
                 <span class="buy-label">数量</span>
-                <el-input-number v-model="quantity" :min="1" :max="Math.max(detail.stock || 1, 1)" />
+                <el-input-number v-model="quantity" :min="1" :max="maxQuantity" />
                 <span class="buy-total">合计：<em>¥{{ buyTotal }}</em></span>
+                <span v-if="activityActive && activity.limitPerUser > 0" class="buy-limit">
+                  每人限购 {{ activity.limitPerUser }} 件
+                  <template v-if="remainingQuota !== null">，还可购买 {{ remainingQuota }} 件</template>
+                </span>
               </div>
               <!-- 秒杀商品：隐藏常规加购/购买入口，改用秒杀链路 -->
               <div v-if="isSeckillProduct" class="info-actions">
@@ -512,7 +628,7 @@ onMounted(() => {
                   size="large"
                   :icon="ShoppingCart"
                   :loading="addingCart"
-                  :disabled="!shopSelling || !detail.stock"
+                  :disabled="!shopSelling || !availableStock || reachedLimit"
                   @click="onAddToCart"
                 >
                   加入购物车
@@ -520,13 +636,24 @@ onMounted(() => {
                 <el-button
                   type="primary"
                   size="large"
-                  :disabled="!shopSelling || !detail.stock"
+                  :disabled="!shopSelling || !availableStock || reachedLimit"
                   @click="openBuyDialog"
                 >
-                  {{ !shopSelling ? '暂不可购买' : detail.stock ? '立即购买' : '已售罄' }}
+                  {{
+                    !shopSelling
+                      ? '暂不可购买'
+                      : reachedLimit
+                        ? '已达限购'
+                        : availableStock
+                          ? '立即购买'
+                          : '已售罄'
+                  }}
                 </el-button>
               </div>
               <div class="info-tip">仅支持到店自取，支付后凭取货码到店取货</div>
+              <div v-if="activityActive" class="info-tip activity-tip">
+                活动商品加购后同样按活动价结算
+              </div>
             </div>
           </div>
         </div>
@@ -956,6 +1083,13 @@ onMounted(() => {
   color: #d4380d;
   font-size: 20px;
   font-weight: 700;
+}
+.buy-limit {
+  font-size: 12px;
+  color: #e6a23c;
+}
+.activity-tip {
+  color: #d4380d;
 }
 .info-actions {
   margin-top: 22px;
