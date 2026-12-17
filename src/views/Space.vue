@@ -806,7 +806,8 @@ const gotoProfile = (userId) => {
     backdrop-filter 0.36s ease, box-shadow 0.36s ease, border-color 0.36s ease;
 }
 .toolbar.is-stuck {
-  /* 向上贴合顶栏底边，横向铺满整屏，底色/模糊与顶栏完全一致 */
+  /* 向上贴合顶栏底边，横向铺满整屏；
+     背景色、磨砂参数、描边全部复用顶栏配方，拼接后两块玻璃完全一致 */
   top: 60px;
   z-index: 101;
   margin-left: -40px;
@@ -820,23 +821,7 @@ const gotoProfile = (userId) => {
   border-bottom-color: var(--pv-border);
   backdrop-filter: blur(16px) saturate(120%);
   -webkit-backdrop-filter: blur(16px) saturate(120%);
-  box-shadow: 0 14px 30px -22px rgba(24, 32, 48, 0.38);
-}
-/* 吸顶时用一条同色遮片盖掉顶栏原有底线，让两块玻璃真正无缝拼接 */
-.toolbar::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 1px;
-  background: var(--pv-bg-scrim);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-.toolbar.is-stuck::before {
-  opacity: 1;
+  box-shadow: none;
 }
 .toolbar-keyword {
   width: 230px;
