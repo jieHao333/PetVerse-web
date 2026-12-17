@@ -210,6 +210,29 @@ const retryLoad = () => {
   loadMore()
 }
 
+/* ==================== 吸顶工具栏：滚动跟随状态 ==================== */
+
+// 工具栏吸附位：顶栏 60px（移动端 56px）+ 12px（移动端 8px）悬浮间距
+const STICKY_TOP_PC = 72
+const STICKY_TOP_MOBILE = 64
+const stickyOffset = () => (window.innerWidth <= 768 ? STICKY_TOP_MOBILE : STICKY_TOP_PC)
+
+const toolbarRef = ref(null)
+// 是否已经吸附在顶栏下方（用于切换紧凑态 / 玻璃投影）
+const stuck = ref(false)
+
+const updateBarOnScroll = () => {
+  const y = window.scrollY || document.documentElement.scrollTop || 0
+  const el = toolbarRef.value
+  if (el) {
+    // 吸附时 getBoundingClientRect().top 会停在吸附位，据此判断是否已吸顶
+    stuck.value = y > 2 && el.getBoundingClientRect().top <= stickyOffset() + 0.5
+  }
+}
+
+// 视口变化会改变吸附位，重算一次
+const onWindowResize = () => updateBarOnScroll()
+
 // 滚动兜底：内容高度突变时，IntersectionObserver 可能因为「状态没变化」不再回调，
 // 这里用被动滚动监听 + rAF 节流补一次几何判断，两条路径都进同一个防抖入口
 let scrollTicking = false
@@ -218,6 +241,7 @@ const onWindowScroll = () => {
   scrollTicking = true
   requestAnimationFrame(() => {
     scrollTicking = false
+    updateBarOnScroll()
     if (sentinelNearViewport(PREFETCH)) onScrollTrigger()
   })
 }
@@ -247,12 +271,15 @@ onMounted(() => {
   observer = new IntersectionObserver(onSentinelIntersect, { rootMargin: `${PREFETCH}px 0px` })
   if (sentinelRef.value) observer.observe(sentinelRef.value)
   window.addEventListener('scroll', onWindowScroll, { passive: true })
+  window.addEventListener('resize', onWindowResize, { passive: true })
+  nextTick(updateBarOnScroll)
 })
 
 onBeforeUnmount(() => {
   observer?.disconnect()
   observer = null
   window.removeEventListener('scroll', onWindowScroll)
+  window.removeEventListener('resize', onWindowResize)
   if (triggerTimer) {
     clearTimeout(triggerTimer)
     triggerTimer = null
@@ -510,27 +537,44 @@ const gotoProfile = (userId) => {
         </div>
       </div>
 
-      <div class="toolbar pv-panel">
+      <div
+        ref="toolbarRef"
+        :class="['toolbar', 'pv-panel', { 'is-stuck': stuck }]"
+      >
         <el-input
           v-model.trim="keyword"
           placeholder="搜索标题或正文"
           clearable
           :prefix-icon="Search"
-          class="toolbar-input"
+          class="toolbar-keyword"
           @keyup.enter="onSearch"
           @clear="onSearch"
         />
         <el-input
           v-if="!topicMode"
           v-model.trim="category"
-          placeholder="按话题筛选"
+          placeholder="话题筛选"
           clearable
-          class="toolbar-input narrow"
+          class="toolbar-topic"
           @keyup.enter="onSearch"
           @clear="onSearch"
-        />
-        <el-button @click="onSearch">搜索</el-button>
-        <el-button type="primary" size="large" :icon="Plus" class="toolbar-publish" @click="openCreate">发布动态</el-button>
+        >
+          <template #prefix>
+            <span class="topic-hash">#</span>
+          </template>
+        </el-input>
+        <el-button class="toolbar-search" :icon="Search" aria-label="搜索" @click="onSearch">
+          <span class="btn-label">搜索</span>
+        </el-button>
+        <el-button
+          type="primary"
+          :icon="Plus"
+          class="toolbar-publish"
+          aria-label="发布动态"
+          @click="openCreate"
+        >
+          <span class="btn-label">发布动态</span>
+        </el-button>
       </div>
 
       <!-- 动态流 -->
@@ -740,23 +784,108 @@ const gotoProfile = (userId) => {
   color: var(--pv-text-secondary);
   font-size: 13px;
 }
+/* ==================== 吸顶搜索工具栏 ====================
+   空中的玻璃卡片 → 下滑吸附时向两侧铺开、抹平圆角、溶进顶栏磨砂，
+   与导航栏拼成一整块通栏「头部玻璃」，控件位置保持不动只让面在动。 */
 .toolbar {
+  position: sticky;
+  top: 72px;
+  z-index: 60;
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.36s ease, background-image 0.36s ease,
+    backdrop-filter 0.36s ease, box-shadow 0.36s ease, border-color 0.36s ease;
 }
-.toolbar-input {
-  width: 220px;
+.toolbar.is-stuck {
+  /* 向上贴合顶栏底边，横向铺满整屏，底色/模糊与顶栏完全一致 */
+  top: 60px;
+  z-index: 101;
+  margin-left: -40px;
+  margin-right: -40px;
+  padding: 6px 50px;
+  border-radius: 0;
+  overflow: visible;
+  background-color: var(--pv-bg-scrim);
+  background-image: none;
+  border-color: transparent;
+  border-bottom-color: var(--pv-border);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  box-shadow: 0 14px 30px -22px rgba(24, 32, 48, 0.38);
 }
-.toolbar-input.narrow {
-  width: 160px;
+/* 吸顶时用一条同色遮片盖掉顶栏原有底线，让两块玻璃真正无缝拼接 */
+.toolbar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  background: var(--pv-bg-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
 }
-/* 发布按钮固定在工具栏最右侧 */
-.toolbar-publish {
+.toolbar.is-stuck::before {
+  opacity: 1;
+}
+.toolbar-keyword {
+  width: 230px;
+}
+.toolbar-topic {
+  width: 140px;
+}
+.topic-hash {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pv-text-secondary);
+}
+/* 搜索：轻量次级按钮，hover 反相为墨色 */
+.toolbar .toolbar-search.el-button {
+  height: 32px;
+  padding: 0 12px;
+  margin-left: 0;
+  border-color: transparent;
+  border-radius: 8px;
+  background: rgba(20, 22, 28, 0.06);
+  color: var(--pv-text);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.toolbar .toolbar-search.el-button:hover,
+.toolbar .toolbar-search.el-button:focus-visible {
+  background: var(--pv-ink);
+  border-color: var(--pv-ink);
+  color: #fff;
+}
+/* 发布：全站唯一的墨色主按钮，图标 hover 轻转 */
+.toolbar .toolbar-publish.el-button {
+  height: 32px;
+  padding: 0 14px;
   margin-left: auto;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.toolbar .toolbar-publish.el-button:hover,
+.toolbar .toolbar-publish.el-button:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -8px rgba(20, 22, 28, 0.5);
+}
+.toolbar-publish .el-icon {
+  transition: transform 0.25s ease;
+}
+.toolbar-publish:hover .el-icon {
+  transform: rotate(90deg);
 }
 /* 话题标签：点击新标签页打开同话题动态 */
 .topic-chip {
@@ -1027,12 +1156,39 @@ const gotoProfile = (userId) => {
 }
 
 @media (max-width: 768px) {
-  /* 工具栏控件小屏纵向铺满，避免固定宽度挤压 */
-  .toolbar :deep(.el-input),
-  .toolbar :deep(.el-select),
-  .toolbar-input,
-  .toolbar-input.narrow {
-    width: 100%;
+  /* 小屏工具栏压成单行：关键词自适应，话题定宽，按钮只留图标 */
+  .toolbar {
+    top: 64px;
+    padding: 6px;
+    gap: 6px;
+  }
+  .toolbar.is-stuck {
+    top: 56px;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 5px 22px;
+  }
+  .toolbar-keyword {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .toolbar-topic {
+    flex: 0 0 88px;
+    width: 88px;
+  }
+  .toolbar .toolbar-search.el-button,
+  .toolbar .toolbar-publish.el-button {
+    width: 32px;
+    padding: 0;
+    margin-left: 0;
+  }
+  .toolbar .btn-label {
+    display: none;
+  }
+  .toolbar .toolbar-search.el-button :deep(.el-icon),
+  .toolbar .toolbar-publish.el-button :deep(.el-icon) {
+    margin: 0;
   }
   .page-title {
     font-size: 20px;
