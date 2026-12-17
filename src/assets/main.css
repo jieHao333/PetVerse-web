@@ -391,6 +391,25 @@ body .el-overlay {
   -webkit-backdrop-filter: blur(3px);
 }
 
+/* 弹窗 / 确认框直接呈现，不做整层淡入淡出：
+   Element Plus 默认会给 .el-overlay / .el-overlay-dialog（以及 MessageBox 的
+   .el-overlay-message-box）做 opacity + transform 动画，而玻璃弹窗本身及其内部的
+   输入框、按钮都带 backdrop-filter。Chromium 在祖先透明度动画期间，会让带
+   backdrop-filter 的子层跳过父级透明度先按实心绘制一帧，表现为每次打开弹窗
+   「闪一下」。这里统一去掉这两类弹窗的入场/退场动画，所有 el-dialog 与
+   ElMessageBox 共用此修复。 */
+body .dialog-fade-enter-active,
+body .dialog-fade-leave-active,
+body .dialog-fade-enter-active .el-overlay-dialog,
+body .dialog-fade-leave-active .el-overlay-dialog,
+body .fade-in-linear-enter-active,
+body .fade-in-linear-leave-active,
+body .fade-in-linear-enter-active .el-overlay-message-box,
+body .fade-in-linear-leave-active .el-overlay-message-box {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* ---------- 抽屉 ---------- */
 body .el-drawer {
   --el-drawer-bg-color: var(--pv-glass-3);

@@ -114,11 +114,13 @@ docker run -d --name petverse-web -p 80:80 petverse-web:latest
 | `/my-spaces` | 我的动态 | 登录 |
 | `/profile`、`/user/:id`、`/notifications` | 个人主页、他人主页、通知 | 登录 |
 | `/merchant-apply`、`/merchant-center` | 商家入驻、商家中心 | 登录 / `MERCHANT` 或 `ADMIN` |
-| `/admin/merchant-audit`、`/admin/merchant-manage` | 商家审核、商家管理 | `ADMIN` |
-| `/admin/coupons` | 优惠券管理 | `ADMIN` |
+| `/admin` | 后台管理（左侧菜单聚合下列管理模块，默认进入数据看板） | `ADMIN` |
 | `/admin/bi` | 数据看板 | `ADMIN` |
+| `/admin/kb`（旧地址 `/kb` 自动跳转） | 知识库管理 | `ADMIN` |
+| `/admin/activities` | 活动管理 | `ADMIN` |
+| `/admin/coupons` | 优惠券管理 | `ADMIN` |
+| `/admin/merchant-audit`、`/admin/merchant-manage` | 入驻审批、商家管理 | `ADMIN` |
 | `/admin/ai-extensions` | AI 扩展管理（MCP / Skill / 模型切换） | `ADMIN` |
-| `/kb` | 知识库管理 | `ADMIN` |
 
 ## 鉴权与埋点
 

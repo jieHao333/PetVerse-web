@@ -318,7 +318,7 @@ onUnmounted(() => {
             </template>
             <div v-loading="loadingConversations" class="list-body">
               <p v-if="!conversations.length" class="empty-tip">
-                还没有消息记录，去“我的好友”里找好友聊一聊吧
+                还没有消息记录，去“好友”里找朋友聊一聊吧
               </p>
               <div
                 v-for="conv in conversations"
@@ -361,7 +361,7 @@ onUnmounted(() => {
             </div>
           </el-tab-pane>
 
-          <el-tab-pane label="我的好友" name="friends">
+          <el-tab-pane label="好友" name="friends">
             <div v-loading="loadingFriends" class="list-body">
               <p v-if="!friends.length" class="empty-tip">
                 还没有好友，去上面搜索添加吧

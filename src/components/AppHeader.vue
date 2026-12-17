@@ -48,25 +48,25 @@ const canEnterMerchantCenter = computed(() => hasRole('MERCHANT') || hasRole('AD
 const NAV_ITEMS = [
   { path: '/', label: '首页' },
   { path: '/space', label: '圈子' },
-  { path: '/friends', label: '好友' },
+  { path: '/friends', label: '联系人' },
   { path: '/pet-chat', label: 'AI养宠' },
-  // 知识库是全用户共享的 AI 检索语料，入口只对管理员可见（路由与后端同样有校验）
-  { path: '/kb', label: '知识库', roles: ['ADMIN'] },
   { path: '/shop', label: '宠物商城' },
   { path: '/coupons', label: '领券中心' },
-  { path: '/admin/activities', label: '活动管理', roles: ['ADMIN'] },
-  { path: '/admin/coupons', label: '优惠券管理', roles: ['ADMIN'] },
-  { path: '/admin/merchant-manage', label: '商家管理', roles: ['ADMIN'] },
-  { path: '/admin/merchant-audit', label: '入驻审批', roles: ['ADMIN'] },
-  { path: '/admin/bi', label: '数据看板', roles: ['ADMIN'] },
-  // AI 扩展（MCP 服务 / Skill 技能）是全用户共享的对话能力配置，入口只对管理员可见
-  { path: '/admin/ai-extensions', label: 'AI扩展', roles: ['ADMIN'] },
+  // 后台管理入口固定排在主导航最后，仅管理员可见；
+  // 知识库/活动/优惠券/入驻审批/商家管理/AI扩展等管理功能统一收进其左侧菜单
+  { path: '/admin', label: '后台管理', roles: ['ADMIN'] },
 ]
 
 /** 按当前角色过滤主导航：无 roles 的项所有人可见；多角色满足任一即可 */
 const navItems = computed(() => NAV_ITEMS.filter(
   (item) => !item.roles || item.roles.some((r) => hasRole(r)),
 ))
+
+/** 顶栏高亮项：后台管理下的各个子页面统一高亮「后台管理」 */
+const activeNav = computed(() => {
+  if (route.path === '/admin' || route.path.startsWith('/admin/')) return '/admin'
+  return route.path
+})
 
 const mobileQuery = window.matchMedia('(max-width: 768px)')
 const isMobile = ref(mobileQuery.matches)
@@ -255,7 +255,7 @@ onUnmounted(() => {
       <el-menu
         v-if="showNav && !isMobile"
         mode="horizontal"
-        :default-active="route.path"
+        :default-active="activeNav"
         :ellipsis="false"
         router
         class="nav-menu"

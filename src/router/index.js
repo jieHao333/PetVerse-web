@@ -21,13 +21,8 @@ const router = createRouter({
         // 一对一聊天页：从用户主页或消息列表新标签页打开，非好友也能先发一条招呼
         { path: 'chat/:userId', name: 'chat', component: () => import('@/views/Chat.vue') },
         { path: 'pet-chat', name: 'petChat', component: () => import('@/views/PetChat.vue') },
-        // 知识库管理页：AI 顾问检索用的养宠语料（md / pdf / docx / doc），仅管理员可进入
-        {
-          path: 'kb',
-          name: 'knowledgeBase',
-          component: () => import('@/views/KnowledgeBase.vue'),
-          meta: { requiresAuth: true, roles: ['ADMIN'] },
-        },
+        // 旧知识库地址兼容：现已收进后台管理（/admin/kb），保留跳转避免旧链接失效
+        { path: 'kb', redirect: { name: 'knowledgeBase' } },
         { path: 'shop', name: 'shop', component: () => import('@/views/Shop.vue'), meta: { public: true } },
         { path: 'shop/product/:id', name: 'productDetail', component: () => import('@/views/ProductDetail.vue'), meta: { public: true } },
         // 大促活动：列表与详情游客可浏览（public），秒杀下单由页面内 requireLogin 拦截
@@ -46,45 +41,55 @@ const router = createRouter({
         { path: 'shop/cart', name: 'shopCart', component: () => import('@/views/Cart.vue') },
         { path: 'shop/orders', name: 'shopOrders', component: () => import('@/views/MyOrders.vue') },
         {
-          // 管理端商家管理挂在主布局下，进入后保留顶栏导航
-          path: 'admin/merchant-manage',
-          name: 'adminMerchantManage',
-          component: () => import('@/views/AdminMerchantManage.vue'),
+          // 后台管理：顶栏只保留一个「后台管理」入口（仅管理员可见），
+          // 进入后由 AdminLayout 在左侧统一展示各管理模块，默认落到数据看板
+          path: 'admin',
+          component: () => import('@/layouts/AdminLayout.vue'),
+          redirect: { name: 'adminBi' },
           meta: { requiresAuth: true, roles: ['ADMIN'] },
-        },
-        {
-          path: 'admin/merchant-audit',
-          name: 'adminMerchantAudit',
-          component: () => import('@/views/AdminMerchantAudit.vue'),
-          meta: { requiresAuth: true, roles: ['ADMIN'] },
-        },
-        {
-          // 管理端优惠券管理：新建/发放/暂停/删除优惠券，查看兑换码
-          path: 'admin/coupons',
-          name: 'adminCoupons',
-          component: () => import('@/views/AdminCoupons.vue'),
-          meta: { requiresAuth: true, roles: ['ADMIN'] },
-        },
-        {
-          // 管理端营销活动配置：新建/发布/下线/删除活动，配置活动商品与库存
-          path: 'admin/activities',
-          name: 'adminActivities',
-          component: () => import('@/views/AdminActivities.vue'),
-          meta: { requiresAuth: true, roles: ['ADMIN'] },
-        },
-        {
-          // 数据中台 BI 看板：资产总量/指标趋势/热门商品/画像与事件明细，仅管理员
-          path: 'admin/bi',
-          name: 'adminBi',
-          component: () => import('@/views/AdminBi.vue'),
-          meta: { requiresAuth: true, roles: ['ADMIN'] },
-        },
-        {
-          // AI 扩展管理：为对话 Agent 接入 MCP 远程工具与 Skill 技能指令，仅管理员
-          path: 'admin/ai-extensions',
-          name: 'adminAiExtensions',
-          component: () => import('@/views/AdminAiExtensions.vue'),
-          meta: { requiresAuth: true, roles: ['ADMIN'] },
+          children: [
+            {
+              // 数据中台 BI 看板：资产总量/指标趋势/热门商品/画像与事件明细，仅管理员
+              path: 'bi',
+              name: 'adminBi',
+              component: () => import('@/views/AdminBi.vue'),
+            },
+            {
+              // 知识库管理：AI 顾问检索用的养宠语料（md / pdf / docx / doc），仅管理员
+              path: 'kb',
+              name: 'knowledgeBase',
+              component: () => import('@/views/KnowledgeBase.vue'),
+            },
+            {
+              // 管理端营销活动配置：新建/发布/下线/删除活动，配置活动商品与库存
+              path: 'activities',
+              name: 'adminActivities',
+              component: () => import('@/views/AdminActivities.vue'),
+            },
+            {
+              // 管理端优惠券管理：新建/发放/暂停/删除优惠券，查看兑换码
+              path: 'coupons',
+              name: 'adminCoupons',
+              component: () => import('@/views/AdminCoupons.vue'),
+            },
+            {
+              path: 'merchant-audit',
+              name: 'adminMerchantAudit',
+              component: () => import('@/views/AdminMerchantAudit.vue'),
+            },
+            {
+              // 管理端商家管理：店铺列表、封禁/解封
+              path: 'merchant-manage',
+              name: 'adminMerchantManage',
+              component: () => import('@/views/AdminMerchantManage.vue'),
+            },
+            {
+              // AI 扩展管理：为对话 Agent 接入 MCP 远程工具与 Skill 技能指令，仅管理员
+              path: 'ai-extensions',
+              name: 'adminAiExtensions',
+              component: () => import('@/views/AdminAiExtensions.vue'),
+            },
+          ],
         },
         { path: 'profile', name: 'profile', component: () => import('@/views/Profile.vue') },
         { path: 'notifications', name: 'notifications', component: () => import('@/views/Notifications.vue') },
