@@ -134,7 +134,7 @@ const loadingHistory = ref(false) // 历史对话加载中
 const messages = ref([])
 const inputText = ref('') // 输入框内容
 // 字数提示的显示阈值：只有逼近上限（75%）时才提示，平时不占位。
-// 提示行常驻会让胶囊底部多出 20px 空白，把输入行顶到偏上，视觉上就不在盒子中间了
+// 提示行常驻会让输入区底部多出 20px 空白，把输入行顶到偏上，视觉上就不在盒子中间了
 const COUNTER_VISIBLE_AT = 1500
 const sending = ref(false) // 是否正在流式生成中
 const scrollbarRef = ref(null) // 消息区 el-scrollbar 实例
@@ -940,7 +940,7 @@ const onEnterKey = (e) => {
           sub-title="登记你已有的宠物，或从图鉴领养一只虚拟伙伴，再回来咨询它的健康与习性"
         >
           <template #extra>
-            <el-button type="primary" size="large" round @click="openOnboarding">
+            <el-button type="primary" size="large" @click="openOnboarding">
               去领养宠物
             </el-button>
           </template>
@@ -978,9 +978,9 @@ const onEnterKey = (e) => {
                 <span class="side-title">会话</span>
                 <div class="side-actions">
                   <el-tooltip content="长期记忆" placement="top">
-                    <el-button size="small" round :icon="Collection" @click="openMemories">记忆</el-button>
+                    <el-button size="small" :icon="Collection" @click="openMemories">记忆</el-button>
                   </el-tooltip>
-                  <el-button size="small" round :icon="Plus" @click="newSession">新会话</el-button>
+                  <el-button size="small" :icon="Plus" @click="newSession">新会话</el-button>
                 </div>
               </div>
               <el-scrollbar class="session-scroll">
@@ -1026,7 +1026,7 @@ const onEnterKey = (e) => {
                 <div class="name-row">
                   <span class="pet-name">{{ pet.name }}</span>
                   <!-- 真实宠物为纯档案，不展示等级 -->
-                  <el-tag v-if="pet.type !== 'REAL'" effect="dark" round class="lv-tag">
+                  <el-tag v-if="pet.type !== 'REAL'" effect="dark" class="lv-tag">
                     Lv.{{ pet.level }}
                   </el-tag>
                 </div>
@@ -1052,7 +1052,6 @@ const onEnterKey = (e) => {
                 <template #reference>
                   <el-button
                     class="mobile-panel-btn"
-                    round
                     :icon="Menu"
                     aria-label="打开咨询对象与会话记录"
                   >
@@ -1090,14 +1089,13 @@ const onEnterKey = (e) => {
                       <div class="mp-actions">
                         <el-button
                           size="small"
-                          round
                           :icon="Collection"
                           aria-label="长期记忆"
                           @click="onMobileMemories"
                         >
                           记忆
                         </el-button>
-                        <el-button size="small" round :icon="Plus" @click="onMobileNewSession">
+                        <el-button size="small" :icon="Plus" @click="onMobileNewSession">
                           新会话
                         </el-button>
                       </div>
@@ -1290,14 +1288,12 @@ const onEnterKey = (e) => {
                         <div class="approval-actions">
                           <el-button
                             size="small"
-                            round
                             :loading="item.msg.approval.deciding === 'reject'"
                             @click="decideApproval(false)"
                           >拒绝</el-button>
                           <el-button
                             size="small"
                             type="primary"
-                            round
                             :loading="item.msg.approval.deciding === 'approve'"
                             @click="decideApproval(true)"
                           >同意并继续</el-button>
@@ -1341,7 +1337,6 @@ const onEnterKey = (e) => {
                       <el-button
                         v-if="item.msg.failed && !sending"
                         size="small"
-                        round
                         class="regen-btn"
                         @click="regenerate(item.idx)"
                       >重新生成</el-button>
@@ -1371,7 +1366,7 @@ const onEnterKey = (e) => {
               </transition>
             </div>
 
-            <!-- 底部输入区：浅色毛玻璃胶囊，玻璃面 + 高光描边 + 柔和投影 -->
+            <!-- 底部输入区：浅色毛玻璃面板，玻璃面 + 高光描边 + 柔和投影 -->
             <div class="chat-input">
               <!-- 待发送附件条：选择后立即上传，全部就绪即可随消息一并发出 -->
               <div v-if="pendingFiles.length" class="pending-files">
@@ -1467,7 +1462,7 @@ const onEnterKey = (e) => {
           <div v-for="group in memoryGroups" :key="group.title" class="memory-group">
             <div class="memory-group-title">{{ group.title }}</div>
             <div v-for="m in group.items" :key="m.key" class="memory-item">
-              <el-tag size="small" effect="plain" round class="memory-kind">
+              <el-tag size="small" effect="plain" class="memory-kind">
                 {{ KIND_LABELS[m.kind] || '偏好' }}
               </el-tag>
               <span class="memory-content">{{ m.content }}</span>
@@ -1806,7 +1801,7 @@ const onEnterKey = (e) => {
   color: var(--pv-text-secondary);
   background: rgba(255, 255, 255, 0.46);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 999px;
+  border-radius: 6px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .advisor-hint .el-icon {
@@ -1911,7 +1906,7 @@ const onEnterKey = (e) => {
 .mp-pet-current {
   flex-shrink: 0;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 11px;
   color: var(--pv-text-secondary);
   background: var(--pv-tint);
@@ -2039,7 +2034,7 @@ const onEnterKey = (e) => {
 }
 .suggest-chip {
   padding: 8px 15px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.82);
   background: rgba(255, 255, 255, 0.64);
   color: var(--pv-text);
@@ -2064,7 +2059,7 @@ const onEnterKey = (e) => {
   outline-offset: 2px;
 }
 
-/* 时间分隔条：跨天时出现，用一枚轻胶囊 + 两侧渐变细线把长对话分段 */
+/* 时间分隔条：跨天时出现，用一枚小圆角标签 + 两侧渐变细线把长对话分段 */
 .thread-divider {
   display: flex;
   align-items: center;
@@ -2084,7 +2079,7 @@ const onEnterKey = (e) => {
 }
 .thread-divider span {
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 11.5px;
   letter-spacing: 0.2px;
   color: rgba(86, 93, 107, 0.82);
@@ -2213,7 +2208,7 @@ const onEnterKey = (e) => {
 .bubble {
   position: relative;
   padding: 12px 16px;
-  border-radius: 18px;
+  border-radius: 14px;
   font-size: 14.5px;
   line-height: 1.72;
   word-break: break-word;
@@ -2224,7 +2219,7 @@ const onEnterKey = (e) => {
   padding: 15px 18px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.9) 100%);
   border: 1px solid rgba(255, 255, 255, 0.94);
-  border-radius: 6px 18px 18px 18px;
+  border-radius: 6px 14px 14px 14px;
   color: var(--pv-text);
   box-shadow:
     0 0 0 1px rgba(104, 120, 150, 0.09),
@@ -2236,7 +2231,7 @@ const onEnterKey = (e) => {
 .msg-row.mine .bubble {
   background: linear-gradient(150deg, #30343f 0%, #17191f 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 18px 18px 6px 18px;
+  border-radius: 14px 14px 6px 14px;
   color: #f6f7fa;
   box-shadow: 0 14px 28px -18px rgba(18, 22, 32, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
@@ -2482,7 +2477,7 @@ const onEnterKey = (e) => {
 }
 .approval-badge {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: rgba(214, 158, 46, 0.16);
   color: #a97612;
   font-size: 11px;
@@ -2545,7 +2540,7 @@ const onEnterKey = (e) => {
   gap: 6px;
   padding: 5px 11px;
   border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.5);
   color: var(--pv-text-secondary);
   font-size: 11.5px;
@@ -2660,7 +2655,7 @@ const onEnterKey = (e) => {
   }
 }
 
-/* ---------- 底部输入区：浅色毛玻璃胶囊 ---------- */
+/* ---------- 底部输入区：浅色毛玻璃面板（圆角矩形，非胶囊） ---------- */
 .chat-input {
   position: relative;
   z-index: 1;
@@ -2669,7 +2664,7 @@ const onEnterKey = (e) => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  border-radius: 24px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.88);
   background-color: rgba(255, 255, 255, 0.44);
@@ -2707,7 +2702,7 @@ const onEnterKey = (e) => {
     0 0 0 1px rgba(104, 120, 150, 0.14),
     0 0 0 4px rgba(20, 22, 28, 0.055);
 }
-/* 输入框在玻璃面上「消失」，只留文字与光标，胶囊本身就是输入框 */
+/* 输入框在玻璃面上「消失」，只留文字与光标，面板本身就是输入框 */
 .chat-input :deep(.el-textarea__inner) {
   background-color: transparent;
   background-image: none;
@@ -2784,7 +2779,7 @@ const onEnterKey = (e) => {
   flex: 1;
   min-width: 0;
 }
-/* 发送按钮：墨色胶囊，是输入区唯一的强对比动作；五种状态各自成一套 */
+/* 发送按钮：墨色圆角矩形，是输入区唯一的强对比动作；五种状态各自成一套 */
 .send-btn {
   flex-shrink: 0;
   min-width: 86px;
@@ -2796,7 +2791,7 @@ const onEnterKey = (e) => {
   justify-content: center;
   gap: 6px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+  border-radius: 8px;
   background: linear-gradient(150deg, #333743 0%, #171920 100%);
   color: #fff;
   font: inherit;
@@ -2958,7 +2953,7 @@ const onEnterKey = (e) => {
   gap: 5px;
   padding: 6px 12px;
   border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 999px;
+  border-radius: 6px;
   background: rgba(255, 255, 255, 0.72);
   backdrop-filter: blur(12px) saturate(160%);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
@@ -3176,7 +3171,7 @@ const onEnterKey = (e) => {
   }
   .msg-row.mine .bubble {
     padding: 11px 14px;
-    border-radius: 16px 16px 5px 16px;
+    border-radius: 14px 14px 5px 14px;
   }
   .bubble,
   .bubble-md,
@@ -3217,7 +3212,7 @@ const onEnterKey = (e) => {
   .chat-input {
     margin: 0 12px 12px;
     padding: 8px 10px 8px 12px;
-    border-radius: 22px;
+    border-radius: 12px;
   }
   .input-row {
     gap: 8px;

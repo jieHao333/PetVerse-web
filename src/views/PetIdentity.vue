@@ -7,7 +7,7 @@ import { listMyPets, uploadPetAvatar, updatePetHealth } from '@/api/pet'
 import { assessPetHealth } from '@/api/ai'
 import { healthRecordTimeText, petAgeInfo, petHealthText, realPetMonths } from '@/utils/pet'
 import { useIsMobile } from '@/utils/responsive'
-import logo from '@/assets/logo.jpg'
+import logo from '@/assets/logo.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -330,7 +330,7 @@ onMounted(async () => {
       <el-card v-if="!loading && !pets.length" shadow="never" class="empty-card">
         <el-result icon="info" title="你还没有宠物" sub-title="登记真实宠物或领养虚拟伙伴后即可签发身份卡">
           <template #extra>
-            <el-button type="primary" round @click="router.push('/claim')">去领养宠物</el-button>
+            <el-button type="primary" @click="router.push('/claim')">去领养宠物</el-button>
           </template>
         </el-result>
       </el-card>
@@ -396,7 +396,7 @@ onMounted(async () => {
 
           <!-- 未认证宠物：底部完善档案入口 -->
           <div v-if="!issued" class="id-card-action">
-            <el-button type="primary" round @click="goProfile">完善档案 / Complete Profile</el-button>
+            <el-button type="primary" @click="goProfile">完善档案 / Complete Profile</el-button>
           </div>
         </div>
 
@@ -437,7 +437,7 @@ onMounted(async () => {
               <el-icon class="ai-health-icon"><MagicStick /></el-icon>
               AI 健康评估
             </div>
-            <el-button type="primary" round size="small" :loading="assessing" @click="runAssessment">
+            <el-button type="primary" size="small" :loading="assessing" @click="runAssessment">
               {{ healthReport ? '重新评估' : '开始评估' }}
             </el-button>
           </div>
@@ -521,7 +521,7 @@ onMounted(async () => {
           accept="image/png,image/jpeg,image/jpg,image/webp"
           :http-request="onSwitchAvatar"
         >
-          <el-button type="primary" round :loading="switching">切换头像 / Change Avatar</el-button>
+          <el-button type="primary" :loading="switching">切换头像 / Change Avatar</el-button>
         </el-upload>
       </div>
     </el-dialog>
@@ -650,7 +650,7 @@ onMounted(async () => {
   gap: 8px;
   padding: 5px 14px 5px 6px;
   border: 1px solid var(--pv-border);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--pv-glass-4);
   cursor: pointer;
   font-size: 13px;
@@ -670,7 +670,7 @@ onMounted(async () => {
 .chip-lock {
   padding: 0 6px;
   border: 1px solid var(--pv-border);
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 11px;
   color: var(--pv-text-secondary);
 }
@@ -718,7 +718,7 @@ onMounted(async () => {
   flex-shrink: 0;
   padding: 3px 12px;
   border: 1px solid rgba(196, 86, 86, 0.5);
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -802,7 +802,7 @@ onMounted(async () => {
 .id-logo {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: 6px;
   object-fit: cover;
   display: block;
 }
@@ -990,7 +990,7 @@ onMounted(async () => {
 .health-quick-option {
   padding: 4px 10px;
   border: 1px solid var(--pv-border);
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--pv-glass-3);
   color: var(--pv-text-secondary);
   font-size: 12px;
@@ -1076,7 +1076,7 @@ onMounted(async () => {
 .score-level {
   display: inline-block;
   padding: 2px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 700;
   color: #fff;

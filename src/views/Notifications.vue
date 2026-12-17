@@ -132,7 +132,7 @@ const onMarkAllRead = async () => {
               <div class="notif-head">
                 <span class="notif-actor">{{ item.actorNickname || `用户${item.actorUserId}` }}</span>
                 <span class="notif-action">{{ actionText(item) }}</span>
-                <el-tag :type="sourceTagType(item.source)" size="small" effect="plain" round>
+                <el-tag :type="sourceTagType(item.source)" size="small" effect="plain">
                   {{ item.sourceText }}
                 </el-tag>
                 <span class="notif-time">{{ formatTime(item.createTime) }}</span>

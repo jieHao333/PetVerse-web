@@ -228,15 +228,12 @@ onMounted(loadDocuments)
     <header class="kb-head">
       <div>
         <h2 class="kb-title">知识库</h2>
-        <p class="kb-sub">
-          AI 顾问回答时检索的养宠语料，支持 {{ supported.join(' / ') || 'md / pdf / docx / doc' }}
-        </p>
       </div>
       <div class="kb-actions">
         <el-input
           v-model="query.keyword"
           class="kb-search"
-          placeholder="按文档名 / 文件名 / 分类过滤"
+          placeholder="按搜索内容过滤"
           clearable
           @keyup.enter="searchDocuments"
           @clear="searchDocuments"

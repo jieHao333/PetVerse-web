@@ -219,7 +219,7 @@ onUnmounted(() => {
   margin-bottom: 16px;
   padding: 8px 14px;
   border: 1px solid var(--pv-border);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--pv-glass-3);
   backdrop-filter: var(--pv-glass-blur-sm);
   -webkit-backdrop-filter: var(--pv-glass-blur-sm);
@@ -295,7 +295,7 @@ onUnmounted(() => {
   align-items: center;
   height: 22px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -616,14 +616,14 @@ onUnmounted(() => {
 .bar {
   width: 120px;
   height: 5px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: rgba(116, 132, 160, 0.18);
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 3px;
   background: linear-gradient(90deg, #cf6b6b, #e79a6b);
   transition: width 0.4s ease;
 }
@@ -636,7 +636,7 @@ onUnmounted(() => {
 
 .limit {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: rgba(192, 138, 53, 0.14);
   color: #a3701f;
   font-size: 12px;

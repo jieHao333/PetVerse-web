@@ -408,19 +408,18 @@ onUnmounted(() => {
           <div class="chat-head-account">账号: {{ target?.username || '-' }}</div>
         </div>
         <div class="chat-head-actions">
-          <el-tag v-if="isFriend" type="success" effect="plain" round>已是好友</el-tag>
+          <el-tag v-if="isFriend" type="success" effect="plain">已是好友</el-tag>
           <template v-else-if="relation?.receivedRequestId">
-            <el-button type="primary" size="small" round :loading="friendActionLoading" @click="onAccept">
+            <el-button type="primary" size="small" :loading="friendActionLoading" @click="onAccept">
               同意好友申请
             </el-button>
-            <el-button size="small" round :disabled="friendActionLoading" @click="onReject">拒绝</el-button>
+            <el-button size="small" :disabled="friendActionLoading" @click="onReject">拒绝</el-button>
           </template>
-          <el-button v-else-if="relation?.requestSent" size="small" round disabled>已申请</el-button>
+          <el-button v-else-if="relation?.requestSent" size="small" disabled>已申请</el-button>
           <el-button
             v-else
             type="primary"
             size="small"
-            round
             :loading="friendActionLoading"
             :disabled="!target"
             @click="onAddFriend"

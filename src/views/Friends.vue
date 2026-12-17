@@ -284,14 +284,13 @@ onUnmounted(() => {
               <div class="user-account">账号: {{ user.username }}</div>
             </div>
             <div v-if="isFriendAlready(user)" class="item-actions">
-              <el-button type="primary" size="small" round @click="openChatPage(user.id)">聊一聊</el-button>
-              <el-button size="small" round class="danger-btn" @click="onRemove(asFriend(user))">删除</el-button>
+              <el-button type="primary" size="small" @click="openChatPage(user.id)">聊一聊</el-button>
+              <el-button size="small" class="danger-btn" @click="onRemove(asFriend(user))">删除</el-button>
             </div>
             <el-button
               v-else-if="user.applied"
               disabled
               size="small"
-              round
             >
               已申请
             </el-button>
@@ -299,7 +298,6 @@ onUnmounted(() => {
               v-else
               type="primary"
               size="small"
-              round
               :loading="applyingId === user.id"
               @click="onApply(user)"
             >
@@ -342,7 +340,7 @@ onUnmounted(() => {
                   <div class="conv-name">
                     <span class="user-name">{{ displayName(conv) }}</span>
                     <!-- 非好友会话来自打招呼：对方回复前只能发一条，标出来免得被当成故障 -->
-                    <el-tag v-if="conv.friend === false" size="small" type="warning" effect="plain" round>
+                    <el-tag v-if="conv.friend === false" size="small" type="warning" effect="plain">
                       非好友
                     </el-tag>
                   </div>
@@ -377,8 +375,8 @@ onUnmounted(() => {
                   <div class="user-account">账号: {{ friend.username }}</div>
                 </div>
                 <div class="item-actions">
-                  <el-button type="primary" size="small" round @click="openChatPage(friend.userId)">聊一聊</el-button>
-                  <el-button size="small" round class="danger-btn" @click="onRemove(friend)">删除</el-button>
+                  <el-button type="primary" size="small" @click="openChatPage(friend.userId)">聊一聊</el-button>
+                  <el-button size="small" class="danger-btn" @click="onRemove(friend)">删除</el-button>
                 </div>
               </div>
             </div>
@@ -401,11 +399,11 @@ onUnmounted(() => {
                   <div class="user-account">账号: {{ req.fromUsername }} · {{ formatTime(req.createTime) }}</div>
                 </div>
                 <div v-if="req.status === 0" class="item-actions">
-                  <el-button type="primary" size="small" round @click="onAccept(req)">同意</el-button>
-                  <el-button size="small" round @click="onReject(req)">拒绝</el-button>
+                  <el-button type="primary" size="small" @click="onAccept(req)">同意</el-button>
+                  <el-button size="small" @click="onReject(req)">拒绝</el-button>
                 </div>
-                <el-tag v-else-if="req.status === 1" type="success" effect="plain" round>已同意</el-tag>
-                <el-tag v-else type="info" effect="plain" round>已拒绝</el-tag>
+                <el-tag v-else-if="req.status === 1" type="success" effect="plain">已同意</el-tag>
+                <el-tag v-else type="info" effect="plain">已拒绝</el-tag>
               </div>
             </div>
           </el-tab-pane>

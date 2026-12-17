@@ -298,7 +298,7 @@ const openMyReviews = async () => {
             </div>
             <div class="product-body">
               <div class="product-name">{{ item.title }}</div>
-              <div class="product-shop recommend-reason">{{ item.reason }}</div>
+              <div class="recommend-reason" :title="item.reason">{{ item.reason }}</div>
               <div class="product-bottom">
                 <span class="price">¥{{ item.price }}</span>
               </div>
@@ -520,8 +520,20 @@ const openMyReviews = async () => {
   font-size: 13px;
   color: var(--pv-text-secondary);
 }
+/* 推荐理由：卡片内两行完整展示。
+   后端已把理由收口到 20 字，两行内必然完整显示；保留两行 clamp 只是兜底，
+  并配合 hover 的原生 title 提示，兼容旧缓存里残留的超长理由 */
 .recommend-reason {
+  margin-top: 4px;
+  min-height: 36px;
+  font-size: 12px;
+  line-height: 18px;
   color: #6b4fd8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
 }
 
 @media (max-width: 768px) {

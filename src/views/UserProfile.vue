@@ -212,14 +212,14 @@ onUnmounted(() => {
           </div>
           <!-- 加好友与聊一聊：仅访问他人主页且关系状态可用时展示 -->
           <div v-if="showActions" class="up-actions">
-            <el-button type="primary" round @click="openChat">聊一聊</el-button>
-            <el-tag v-if="isFriend" type="success" effect="plain" round>已是好友</el-tag>
+            <el-button type="primary" @click="openChat">聊一聊</el-button>
+            <el-tag v-if="isFriend" type="success" effect="plain">已是好友</el-tag>
             <template v-else-if="relation.receivedRequestId">
-              <el-button round :loading="friendActionLoading" @click="onAccept">同意申请</el-button>
-              <el-button round :disabled="friendActionLoading" @click="onReject">拒绝</el-button>
+              <el-button :loading="friendActionLoading" @click="onAccept">同意申请</el-button>
+              <el-button :disabled="friendActionLoading" @click="onReject">拒绝</el-button>
             </template>
-            <el-button v-else-if="relation.requestSent" round disabled>已申请</el-button>
-            <el-button v-else round :loading="friendActionLoading" @click="onAddFriend">加好友</el-button>
+            <el-button v-else-if="relation.requestSent" disabled>已申请</el-button>
+            <el-button v-else :loading="friendActionLoading" @click="onAddFriend">加好友</el-button>
           </div>
         </div>
       </el-card>
@@ -240,10 +240,10 @@ onUnmounted(() => {
               <div class="pet-name-row">
                 <span class="pet-name">{{ pet.name }}</span>
                 <!-- 真实宠物展示档案标签，虚拟宠物展示等级标签 -->
-                <el-tag v-if="pet.type === 'REAL'" effect="plain" round class="real-tag">
+                <el-tag v-if="pet.type === 'REAL'" effect="plain" class="real-tag">
                   真实宠物
                 </el-tag>
-                <el-tag v-else effect="dark" round class="lv-tag">Lv.{{ pet.level }}</el-tag>
+                <el-tag v-else effect="dark" class="lv-tag">Lv.{{ pet.level }}</el-tag>
               </div>
               <div class="pet-breed">
                 <template v-if="pet.type === 'REAL'">
@@ -312,7 +312,7 @@ onUnmounted(() => {
           <div v-for="item in spaces" :key="item.id" class="space-item" @click="openDetail(item)">
             <div class="space-title-row">
               <span class="space-title">{{ item.title || '无标题动态' }}</span>
-              <el-tag v-for="t in splitTopics(item.category)" :key="t" size="small" round>{{ t }}</el-tag>
+              <el-tag v-for="t in splitTopics(item.category)" :key="t" size="small">{{ t }}</el-tag>
             </div>
             <div class="space-content">{{ item.content }}</div>
             <div v-if="item.mediaList && item.mediaList.length" class="space-media">

@@ -76,10 +76,10 @@
   --pv-glass-blur-sm: blur(12px) saturate(170%);
   --pv-glass-blur-lg: blur(36px) saturate(180%);
 
-  /* ---------- 圆角 ---------- */
-  --pv-radius-sm: 14px;
-  --pv-radius: 20px;
-  --pv-radius-lg: 28px;
+  /* ---------- 圆角：统一为普通圆角矩形，不使用胶囊（999px） ---------- */
+  --pv-radius-sm: 10px;
+  --pv-radius: 12px;
+  --pv-radius-lg: 16px;
 
   /* ---------- 阴影 ---------- */
   --pv-shadow-sm: 0 2px 8px rgba(24, 32, 48, 0.07);
@@ -119,8 +119,12 @@ html:root {
   --el-color-primary-light-9: #e8e8e8;
   --el-color-primary-dark-2: #121316;
 
-  --el-border-radius-base: 12px;
-  --el-border-radius-small: 10px;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  /* is-round 变体引用 --el-border-radius-round，收口成 8px 让全站胶囊按钮变为圆角矩形 */
+  --el-border-radius-round: 8px;
+  --el-tag-border-radius: 4px;
+  --el-tag-border-radius-rounded: 4px;
 
   /* 这几条是整站玻璃化的总闸：EP 大量组件默认引用它们取底色 */
   --el-bg-color: var(--pv-glass-3);
@@ -236,8 +240,8 @@ a:hover {
   width: 100%;
   margin: 0;
   padding: 28px 40px 48px;
-  /* 顶栏为悬浮胶囊：12px 外边距 + 62px 胶囊 + 12px 外边距 */
-  min-height: calc(100vh - 86px);
+  /* 顶栏改为贴边直条（不再悬浮胶囊）：20px 上下留白 + 60px 栏高 */
+  min-height: calc(100vh - 60px);
 }
 @media (max-width: 768px) {
   .page-container {
@@ -656,7 +660,14 @@ body .el-tag {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  border-radius: 999px;
+  border-radius: 4px;
+}
+body .el-tag.is-round {
+  border-radius: 4px;
+}
+/* 胶囊按钮统一改为 8px 圆角矩形（EP 默认 is-round 为 20px） */
+body .el-button.is-round {
+  border-radius: 8px;
 }
 
 body .el-descriptions__body {
@@ -693,7 +704,7 @@ body .el-pagination.is-background .btn-prev,
 body .el-pagination.is-background .btn-next,
 body .el-pagination.is-background .el-pager li {
   background-color: rgba(255, 255, 255, 0.5);
-  border-radius: 9px;
+  border-radius: 6px;
   color: var(--pv-text);
 }
 body .el-pagination .el-pager li.is-active,
@@ -876,8 +887,8 @@ body {
     --pv-glass-blur: blur(16px) saturate(165%);
     --pv-glass-blur-sm: blur(10px) saturate(160%);
     --pv-glass-blur-lg: blur(20px) saturate(165%);
-    --pv-radius: 18px;
-    --pv-radius-lg: 24px;
+    --pv-radius: 12px;
+    --pv-radius-lg: 16px;
   }
 
   body .el-dialog {

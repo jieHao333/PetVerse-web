@@ -161,7 +161,6 @@ onUnmounted(() => {
                   size="small"
                   type="info"
                   effect="plain"
-                  round
                 >
                   {{ t }}
                 </el-tag>

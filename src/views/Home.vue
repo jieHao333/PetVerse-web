@@ -306,7 +306,7 @@ const onSignIn = async () => {
               <div class="sign-title">每日签到</div>
               <div class="sign-tip">为全部 {{ virtualPets.length }} 只虚拟宠物领取经验</div>
             </div>
-            <el-button type="primary" size="large" round :loading="signing" @click="onSignIn">
+            <el-button type="primary" size="large" :loading="signing" @click="onSignIn">
               立即签到
             </el-button>
           </div>
@@ -317,7 +317,7 @@ const onSignIn = async () => {
           <template #header>
             <div class="section-header">
               <span class="card-title">我的宠物（{{ pets.length }}）</span>
-              <el-button size="small" round type="primary" @click="openOnboarding">
+              <el-button size="small" type="primary" @click="openOnboarding">
                 添加宠物
               </el-button>
             </div>
@@ -337,7 +337,7 @@ const onSignIn = async () => {
                 <div class="row-main">
                   <div class="row-name-line">
                     <span class="row-name">{{ p.name }}</span>
-                    <el-tag size="small" effect="plain" round>真实宠物</el-tag>
+                    <el-tag size="small" effect="plain">真实宠物</el-tag>
                   </div>
                   <div class="row-profile">
                     <span v-if="p.species">种类：{{ p.species }}</span>
@@ -348,12 +348,12 @@ const onSignIn = async () => {
                   </div>
                 </div>
                 <div class="row-actions">
-                  <el-button size="small" round type="primary" plain @click="goProfile(p)">
+                  <el-button size="small" type="primary" plain @click="goProfile(p)">
                     {{ p.cardIssueDate ? '修改宠物信息' : '完善宠物信息' }}
                   </el-button>
-                  <el-button size="small" round class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
-                  <el-button size="small" round class="ghost-btn" @click="openRename(p)">改名</el-button>
-                  <el-button size="small" round class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
+                  <el-button size="small" class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
+                  <el-button size="small" class="ghost-btn" @click="openRename(p)">改名</el-button>
+                  <el-button size="small" class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
                 </div>
               </div>
             </div>
@@ -373,7 +373,7 @@ const onSignIn = async () => {
                 <div class="row-main">
                   <div class="row-name-line">
                     <span class="row-name">{{ p.name }}</span>
-                    <el-tag size="small" effect="dark" round class="lv-tag">Lv.{{ p.level }}</el-tag>
+                    <el-tag size="small" effect="dark" class="lv-tag">Lv.{{ p.level }}</el-tag>
                     <span class="row-breed">{{ p.species }} · {{ p.breed }}</span>
                   </div>
                   <div class="row-exp">
@@ -385,9 +385,9 @@ const onSignIn = async () => {
                   </div>
                 </div>
                 <div class="row-actions">
-                  <el-button size="small" round class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
-                  <el-button size="small" round class="ghost-btn" @click="openRename(p)">改名</el-button>
-                  <el-button size="small" round class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
+                  <el-button size="small" class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
+                  <el-button size="small" class="ghost-btn" @click="openRename(p)">改名</el-button>
+                  <el-button size="small" class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
                 </div>
               </div>
             </div>
@@ -401,7 +401,7 @@ const onSignIn = async () => {
             :title="loggedIn ? '你还没有宠物' : '登录后添加你的宠物'"
           >
             <template #extra>
-              <el-button type="primary" size="large" round @click="openOnboarding">
+              <el-button type="primary" size="large" @click="openOnboarding">
                 添加宠物
               </el-button>
             </template>
@@ -476,7 +476,7 @@ const onSignIn = async () => {
             </div>
             <div class="recommend-body">
               <div class="recommend-title">{{ item.title || '—' }}</div>
-              <div class="recommend-reason">{{ item.reason }}</div>
+              <div class="recommend-reason" :title="item.reason">{{ item.reason }}</div>
               <!-- 底部信息条：商品放价格、动态放点赞数，两者等高，整行卡片底部对齐 -->
               <div class="recommend-foot">
                 <span v-if="item.type === 'product'" class="recommend-price">¥{{ item.price }}</span>
@@ -494,7 +494,6 @@ const onSignIn = async () => {
           </div>
           <el-button
             size="small"
-            round
             type="primary"
             plain
             :loading="recommendRequesting"
@@ -513,8 +512,8 @@ const onSignIn = async () => {
             </div>
           </div>
           <div class="recommend-state-actions">
-            <el-button size="small" round type="primary" @click="router.push('/shop')">去逛商城</el-button>
-            <el-button size="small" round plain @click="router.push('/space')">看看社区</el-button>
+            <el-button size="small" type="primary" @click="router.push('/shop')">去逛商城</el-button>
+            <el-button size="small" plain @click="router.push('/space')">看看社区</el-button>
           </div>
         </div>
       </el-card>
@@ -621,34 +620,57 @@ const onSignIn = async () => {
   border-radius: 14px;
   padding: 16px 18px;
   background: var(--pv-glass-1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pet-row:hover {
+  border-color: rgba(20, 22, 28, 0.16);
+  box-shadow: 0 6px 18px rgba(23, 24, 28, 0.06);
 }
 .row-avatar {
   flex-shrink: 0;
   font-size: 20px;
   box-shadow: 0 6px 14px rgba(23, 24, 28, 0.1);
+  transition: box-shadow 0.2s ease;
 }
-/* 宠物行头像：悬停显示更换蒙层，点击选择图片上传 */
+/* 宠物行头像：悬停轻微上浮并显示「身份卡」气泡，不再用深色蒙层盖住宠物脸 */
 .row-avatar-wrap {
   position: relative;
   flex-shrink: 0;
   cursor: pointer;
   border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+.row-avatar-wrap:hover {
+  transform: translateY(-2px);
+}
+.row-avatar-wrap:hover .row-avatar {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(232, 97, 63, 0.35), 0 8px 18px rgba(23, 24, 28, 0.18);
 }
 .avatar-mask {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #fff;
-  background: rgba(23, 24, 28, 0.45);
-  border-radius: 50%;
+  left: 50%;
+  bottom: -7px;
+  transform: translate(-50%, 4px);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--pv-ink);
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 10px rgba(20, 22, 28, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
-  transition: opacity 0.15s ease;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
-.row-avatar-wrap:hover .avatar-mask {
+.row-avatar-wrap:hover .avatar-mask,
+.row-avatar-wrap:focus-within .avatar-mask {
   opacity: 1;
+  transform: translate(-50%, 0);
 }
 .row-main {
   flex: 1;
@@ -877,13 +899,14 @@ const onSignIn = async () => {
   margin-top: 4px;
   font-size: 12px;
   line-height: 16px;
-  /* 同样锁两行，长理由省略，避免长短不一撑歪排版 */
+  /* 后端已把理由收口到 20 字，两行内完整展示；clamp 仅兜底旧缓存里的超长理由 */
   min-height: 32px;
   color: #6b4fd8;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-word;
 }
 .recommend-foot {
   /* 底部信息条贴住卡片底边，商品价格与动态点赞数同高，整行底边对齐 */

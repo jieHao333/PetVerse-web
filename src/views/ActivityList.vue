@@ -407,7 +407,7 @@ onUnmounted(() => {
   align-items: center;
   height: 22px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
@@ -694,14 +694,14 @@ onUnmounted(() => {
 
 .sk-bar {
   height: 5px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
 .sk-bar-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 3px;
   background: linear-gradient(90deg, #cf6b6b, #e79a6b);
   transition: width 0.4s ease;
 }
@@ -737,7 +737,7 @@ onUnmounted(() => {
   align-items: center;
   height: 34px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.94);
   color: var(--pv-ink);
   font-size: 13px;
@@ -793,7 +793,7 @@ onUnmounted(() => {
   align-items: center;
   height: 22px;
   padding: 0 9px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
   color: #fff;

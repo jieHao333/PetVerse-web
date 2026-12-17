@@ -494,7 +494,6 @@ onMounted(() => {
             <el-button
               :type="ratingFilter === 0 ? 'primary' : 'default'"
               size="small"
-              round
               @click="onRatingFilter(0)"
             >
               全部
@@ -504,7 +503,6 @@ onMounted(() => {
               :key="star"
               :type="ratingFilter === star ? 'primary' : 'default'"
               size="small"
-              round
               @click="onRatingFilter(star)"
             >
               {{ star }} 星

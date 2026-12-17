@@ -1292,11 +1292,11 @@ onMounted(reload)
   align-items: center;
   gap: 6px;
 }
-/* 页签上的计数胶囊：不额外占一行，把「有几个」放在最靠前的位置 */
+/* 页签上的计数标签：不额外占一行，把「有几个」放在最靠前的位置 */
 .tab-count {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 11px;
   line-height: 18px;
   text-align: center;

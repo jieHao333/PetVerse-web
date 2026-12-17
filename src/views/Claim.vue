@@ -102,7 +102,7 @@ const onClaimChoose = async () => {
             <div class="random-title">🎲 随机抽取</div>
             <div class="random-tip">不想选择的话，就让命运为你安排一位伙伴吧</div>
           </div>
-          <el-button size="large" round class="random-btn" @click="onRandomPreview">
+          <el-button size="large" class="random-btn" @click="onRandomPreview">
             随机抽取一只
           </el-button>
         </div>

@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Lock, User } from '@element-plus/icons-vue'
 import { register } from '@/api/user'
 import { safeRedirect, setAuth } from '@/utils/auth'
-import logo from '@/assets/logo.jpg'
+import logo from '@/assets/logo.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -184,19 +184,17 @@ const onSubmit = async () => {
 .glass-tile {
   width: 92px;
   height: 92px;
-  padding: 5px;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 16px 40px rgba(60, 66, 90, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  padding: 0;
+  border-radius: 16px;
+  background: transparent;
+  /* 徽章自带透明圆角边框，不再套白色玻璃底，投影沿 PNG 轮廓渲染 */
+  filter: drop-shadow(0 12px 22px rgba(60, 66, 90, 0.18));
 }
 .glass-tile img {
   width: 100%;
   height: 100%;
-  border-radius: 22px;
-  object-fit: cover;
+  border-radius: 0;
+  object-fit: contain;
   display: block;
 }
 .brand-name {
@@ -224,7 +222,7 @@ const onSubmit = async () => {
 }
 .glass-chip {
   padding: 9px 18px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 13px;
   color: var(--pv-ink-soft);
   background: rgba(255, 255, 255, 0.45);

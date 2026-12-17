@@ -221,7 +221,6 @@ onMounted(loadIssuing)
                   <el-button
                     class="coupon-btn"
                     type="primary"
-                    round
                     size="small"
                     :loading="claimingId === coupon.id"
                     @click="onClaim(coupon)"

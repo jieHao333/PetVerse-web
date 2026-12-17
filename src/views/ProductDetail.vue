@@ -715,7 +715,6 @@ onMounted(() => {
                 <el-button
                   :type="ratingFilter === 0 ? 'primary' : 'default'"
                   size="small"
-                  round
                   @click="onRatingFilter(0)"
                 >
                   全部
@@ -725,7 +724,6 @@ onMounted(() => {
                   :key="star"
                   :type="ratingFilter === star ? 'primary' : 'default'"
                   size="small"
-                  round
                   @click="onRatingFilter(star)"
                 >
                   {{ star }} 星
@@ -737,7 +735,7 @@ onMounted(() => {
             <div v-if="summary && summary.totalCount > 0" class="ai-review-box">
               <div class="ai-review-head">
                 <span class="ai-review-title">✨ AI 评论总结</span>
-                <el-button type="primary" plain size="small" round :loading="aiSummaryLoading" @click="onAiSummary">
+                <el-button type="primary" plain size="small" :loading="aiSummaryLoading" @click="onAiSummary">
                   {{ aiSummary ? '重新生成' : '生成总结' }}
                 </el-button>
               </div>

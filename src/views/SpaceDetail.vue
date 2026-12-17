@@ -320,7 +320,7 @@ onMounted(loadAll)
       <el-card v-else-if="loadError || !space" shadow="never" class="error-card">
         <el-result icon="warning" title="无法查看该动态" :sub-title="loadError || '动态不存在或已删除'">
           <template #extra>
-            <el-button type="primary" round @click="router.replace('/space')">返回圈子</el-button>
+            <el-button type="primary" @click="router.replace('/space')">返回圈子</el-button>
           </template>
         </el-result>
       </el-card>
@@ -347,7 +347,6 @@ onMounted(loadAll)
                   size="small"
                   type="info"
                   effect="plain"
-                  round
                 >
                   {{ t }}
                 </el-tag>

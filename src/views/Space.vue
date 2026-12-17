@@ -769,7 +769,7 @@ const gotoProfile = (userId) => {
   color: var(--pv-ink);
   background: var(--pv-tint);
   border: 1px solid var(--pv-border);
-  border-radius: 999px;
+  border-radius: 6px;
   cursor: pointer;
   overflow-wrap: anywhere;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -1037,7 +1037,7 @@ const gotoProfile = (userId) => {
   .page-title {
     font-size: 20px;
   }
-  /* 超长话题换行成多行时，胶囊圆角改为普通圆角，避免两端过度收弧 */
+  /* 超长话题换行成多行时保持小圆角，避免两端过度收弧 */
   .topic-chip {
     border-radius: 10px;
   }

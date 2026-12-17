@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { registerPet } from '@/api/pet'
 import { PET_SPECIES } from '@/data/petOptions'
-import logo from '@/assets/logo.jpg'
+import logo from '@/assets/logo.png'
 
 const props = defineProps({
   /** 是否显示弹窗，配合 v-model 使用 */
@@ -181,7 +181,7 @@ const onSubmit = async () => {
 .ob-logo {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 6px;
   object-fit: cover;
   display: block;
 }
