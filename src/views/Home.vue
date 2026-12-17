@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import PetOnboardingDialog from '@/components/PetOnboardingDialog.vue'
 import PetDeleteDialog from '@/components/PetDeleteDialog.vue'
 import recommendCover from '@/assets/recommend-default-cover.jpg'
+import mascot from '@/assets/pet-mascot.png'
 import { getMe } from '@/api/user'
 import { listMyPets, renamePet, signIn } from '@/api/pet'
 import { getRecommendations, readRecommendCache, writeRecommendCache } from '@/api/ai'
@@ -396,16 +397,15 @@ const onSignIn = async () => {
 
         <!-- 空状态：无任何宠物，单一「添加宠物」入口（游客点击则引导登录） -->
         <el-card v-else shadow="never" class="section empty-card">
-          <el-result
-            icon="info"
-            :title="loggedIn ? '你还没有宠物' : '登录后添加你的宠物'"
-          >
-            <template #extra>
-              <el-button type="primary" size="large" @click="openOnboarding">
-                添加宠物
-              </el-button>
-            </template>
-          </el-result>
+          <div class="pet-empty">
+            <div class="pet-empty-art" aria-hidden="true">
+              <img :src="mascot" alt="" class="pet-empty-mascot" />
+            </div>
+            <p class="pet-empty-title">{{ loggedIn ? '你还没有宠物' : '登录后添加你的宠物' }}</p>
+            <el-button type="primary" size="large" @click="openOnboarding">
+              添加宠物
+            </el-button>
+          </div>
         </el-card>
       </template>
 
@@ -752,7 +752,33 @@ const onSignIn = async () => {
   background: rgba(196, 86, 86, 0.08);
 }
 .empty-card :deep(.el-card__body) {
-  padding: 40px 24px;
+  padding: 36px 24px 40px;
+}
+/* 空状态：用奶娃形象替换默认的灰色 info 图标 */
+.pet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 0;
+}
+.pet-empty-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.pet-empty-mascot {
+  width: auto;
+  height: 136px;
+  display: block;
+  filter: drop-shadow(0 10px 16px rgba(120, 84, 20, 0.14));
+}
+.pet-empty-title {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pv-text-secondary);
 }
 
 /* 为你推荐 */
