@@ -474,14 +474,6 @@ const copyCode = async (code) => {
 <template>
   <div class="page">
     <div class="page-container">
-      <el-alert
-        type="info"
-        show-icon
-        :closable="false"
-        title="优惠券发放与兑换码"
-        description="新建优惠券后处于「待发放」，点击「发放」立即或定时开始；兑换码券在发放时会异步生成兑换码，可在列表中查看。暂停后已领取的券仍可使用，删除仅限待发放状态。"
-        class="top-alert"
-      />
 
       <el-card shadow="never" class="section">
         <template #header>

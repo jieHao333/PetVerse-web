@@ -168,14 +168,6 @@ onMounted(loadIssuing)
 <template>
   <div class="page">
     <div class="page-container">
-      <el-alert
-        type="info"
-        show-icon
-        :closable="false"
-        title="领券中心"
-        description="领取的优惠券会放入「我的优惠券」，下单结算时可直接抵扣。每张券有领取上限，先到先得。"
-        class="top-alert"
-      />
 
       <div class="exchange-card">
         <div class="exchange-info">

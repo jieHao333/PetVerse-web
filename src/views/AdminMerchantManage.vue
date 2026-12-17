@@ -141,14 +141,6 @@ const onUnban = async (row) => {
 <template>
   <div class="page">
     <div class="page-container">
-      <el-alert
-        type="info"
-        show-icon
-        :closable="false"
-        title="商家违规可直接封禁"
-        description="封禁后该商家全部商品会从商城隐藏，买家无法加购或下单，店铺页面会展示封禁提示；解封后店铺恢复为打烊状态。"
-        class="top-alert"
-      />
 
       <el-card shadow="never" class="section">
         <template #header>
