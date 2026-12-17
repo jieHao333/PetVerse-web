@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onUnmounted, ref, useAttrs, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowDown, ArrowLeft, Bell, Menu } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowLeft, Menu } from '@element-plus/icons-vue'
 import logo from '@/assets/logo.png'
 import { NOTIF_SOURCE, getUnreadCount, markRead, pageNotifications } from '@/api/notification'
 import { DEFAULT_AVATAR } from '@/utils/avatar'
@@ -100,8 +100,11 @@ const onLogout = () => {
 const unreadCount = ref(0)
 const recentList = ref([])
 const recentLoading = ref(false)
+// 是否已完成过一次最近消息拉取：首帧不提前渲染「暂无消息」，避免内容闪现
+const recentLoaded = ref(false)
 const bellVisible = ref(false)
 let pollTimer = null
+let recentLoadingTimer = null
 
 // 游客态：顶栏不展示消息与账号入口，改为登录/注册按钮
 const loggedIn = computed(() => isLoggedIn())
@@ -123,7 +126,15 @@ const loadUnreadCount = async () => {
 // 展开弹层时拉取最近若干条通知（游客不请求，避免公开页面上触发登录引导）
 const loadRecent = async () => {
   if (!loggedIn.value) return
-  recentLoading.value = true
+  if (recentLoadingTimer) {
+    clearTimeout(recentLoadingTimer)
+    recentLoadingTimer = null
+  }
+  // 接口通常很快返回：延迟一小会儿再亮加载态，
+  // 避免弹层刚展开就被 loading 遮罩盖住又瞬间消失造成闪烁
+  recentLoadingTimer = setTimeout(() => {
+    recentLoading.value = true
+  }, 180)
   try {
     const data = await pageNotifications({ pageNum: 1, pageSize: 8 })
     recentList.value = data.records || []
@@ -131,7 +142,12 @@ const loadRecent = async () => {
     // 登录态中途失效时静默关闭弹层，由下方的登录态监听统一清理
     if (!e.isAuth) ElMessage.error(e.message)
   } finally {
+    if (recentLoadingTimer) {
+      clearTimeout(recentLoadingTimer)
+      recentLoadingTimer = null
+    }
     recentLoading.value = false
+    recentLoaded.value = true
   }
 }
 
@@ -189,7 +205,12 @@ watch(
     unreadCount.value = 0
     recentList.value = []
     recentLoading.value = false
+    recentLoaded.value = false
     bellVisible.value = false
+    if (recentLoadingTimer) {
+      clearTimeout(recentLoadingTimer)
+      recentLoadingTimer = null
+    }
   },
   { immediate: true },
 )
@@ -201,7 +222,13 @@ watch(
   },
 )
 
-onUnmounted(stopPolling)
+onUnmounted(() => {
+  stopPolling()
+  if (recentLoadingTimer) {
+    clearTimeout(recentLoadingTimer)
+    recentLoadingTimer = null
+  }
+})
 </script>
 
 <template>
@@ -290,35 +317,58 @@ onUnmounted(stopPolling)
           trigger="click"
           :width="320"
           popper-class="notif-popover"
-          @show="onBellVisibleChange(true)"
+          @before-show="onBellVisibleChange(true)"
         >
           <template #reference>
-            <el-badge :value="unreadCount" :hidden="!unreadCount" :max="99" class="bell-badge">
-              <el-icon class="bell-icon"><Bell /></el-icon>
-            </el-badge>
+            <span class="mail-trigger" role="button" aria-label="消息通知" title="消息通知">
+              <svg
+                class="mail-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="14" rx="3.6" />
+                <path d="M7 9.4 12 13.4l5-4" />
+              </svg>
+              <span v-if="unreadCount > 0" class="mail-dot" aria-hidden="true"></span>
+            </span>
           </template>
-          <div v-loading="recentLoading" class="notif-pop">
+          <div class="notif-pop">
             <div class="notif-pop-title">最近消息</div>
-            <el-empty v-if="!recentLoading && recentList.length === 0" description="暂无消息" :image-size="60" />
-            <div
-              v-for="item in recentList"
-              :key="item.id"
-              class="notif-pop-item"
-              @click="onOpenNotif(item)"
-            >
-              <el-avatar :size="32" :src="item.actorAvatar || DEFAULT_AVATAR">
-                {{ (item.actorNickname || '宠').slice(0, 1) }}
-              </el-avatar>
-              <div class="notif-pop-body">
-                <div class="notif-pop-line">
-                  <span class="notif-pop-actor">{{ item.actorNickname || `用户${item.actorUserId}` }}</span>
-                  <el-tag :type="item.source === NOTIF_SOURCE.SHOP_REVIEW ? 'warning' : 'primary'" size="small" effect="plain">
-                    {{ item.sourceText }}
-                  </el-tag>
-                </div>
-                <div class="notif-pop-text">{{ item.content || item.typeText }}</div>
+            <div class="notif-pop-list">
+              <div v-if="recentLoading && !recentList.length" class="notif-pop-loading">
+                <span class="notif-pop-spinner" aria-hidden="true"></span>
+                <span>加载中…</span>
               </div>
-              <span v-if="Number(item.isRead) === 0" class="notif-pop-dot"></span>
+              <el-empty
+                v-else-if="recentLoaded && !recentList.length"
+                description="暂无消息"
+                :image-size="60"
+              />
+              <div
+                v-for="item in recentList"
+                :key="item.id"
+                class="notif-pop-item"
+                @click="onOpenNotif(item)"
+              >
+                <el-avatar :size="32" :src="item.actorAvatar || DEFAULT_AVATAR">
+                  {{ (item.actorNickname || '宠').slice(0, 1) }}
+                </el-avatar>
+                <div class="notif-pop-body">
+                  <div class="notif-pop-line">
+                    <span class="notif-pop-actor">{{ item.actorNickname || `用户${item.actorUserId}` }}</span>
+                    <el-tag :type="item.source === NOTIF_SOURCE.SHOP_REVIEW ? 'warning' : 'primary'" size="small" effect="plain">
+                      {{ item.sourceText }}
+                    </el-tag>
+                  </div>
+                  <div class="notif-pop-text">{{ item.content || item.typeText }}</div>
+                </div>
+                <span v-if="Number(item.isRead) === 0" class="notif-pop-dot"></span>
+              </div>
             </div>
             <div class="notif-pop-footer" @click="goNotifications">查看全部消息</div>
           </div>
@@ -469,9 +519,38 @@ onUnmounted(stopPolling)
   align-items: center;
   gap: 20px;
 }
-.bell-badge {
+/* 信封消息入口：线框信封 + 右上角未读红点（不展示数字与文字） */
+.mail-trigger {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--pv-text-secondary);
+  cursor: pointer;
+  outline: none;
+  transition: background 0.2s, color 0.2s;
+}
+.mail-trigger:hover,
+.mail-trigger:focus-visible {
+  background: var(--pv-tint);
+  color: var(--pv-ink);
+}
+.mail-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+.mail-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a5a;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92);
 }
 /* 游客登录/注册入口 */
 .guest-actions {
@@ -545,18 +624,6 @@ onUnmounted(stopPolling)
   margin: 10px 14px;
   background: var(--pv-border);
 }
-.bell-icon {
-  font-size: 20px;
-  color: var(--pv-text-secondary);
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 8px;
-  transition: background 0.2s, color 0.2s;
-}
-.bell-icon:hover {
-  background: var(--pv-tint);
-  color: var(--pv-ink);
-}
 .user-trigger {
   display: flex;
   align-items: center;
@@ -621,6 +688,32 @@ onUnmounted(stopPolling)
 .notif-pop {
   max-height: 380px;
   overflow-y: auto;
+}
+/* 列表区预留固定最小高度：数据返回前后弹层尺寸不跳动 */
+.notif-pop-list {
+  min-height: 180px;
+}
+.notif-pop-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 180px;
+  font-size: 13px;
+  color: var(--pv-text-secondary);
+}
+.notif-pop-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--pv-border);
+  border-top-color: var(--pv-ink);
+  animation: notif-spin 0.8s linear infinite;
+}
+@keyframes notif-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .notif-pop-title {
   font-size: 13px;

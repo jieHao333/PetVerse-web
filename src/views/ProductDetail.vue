@@ -578,7 +578,8 @@ onMounted(() => {
   loadSummary()
   loadReviews()
   loadActivity()
-})</script>
+})
+</script>
 
 <template>
   <div class="page">

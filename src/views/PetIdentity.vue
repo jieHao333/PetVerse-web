@@ -8,6 +8,7 @@ import { assessPetHealth } from '@/api/ai'
 import { healthRecordTimeText, petAgeInfo, petHealthText, realPetMonths } from '@/utils/pet'
 import { useIsMobile } from '@/utils/responsive'
 import logo from '@/assets/logo.png'
+import mascot from '@/assets/pet-mascot.png'
 
 const route = useRoute()
 const router = useRouter()
@@ -328,11 +329,14 @@ onMounted(async () => {
     <div v-loading="loading" class="page-container">
       <!-- 无宠物 -->
       <el-card v-if="!loading && !pets.length" shadow="never" class="empty-card">
-        <el-result icon="info" title="你还没有宠物" sub-title="登记真实宠物或领养虚拟伙伴后即可签发身份卡">
-          <template #extra>
-            <el-button type="primary" @click="router.push('/claim')">去领养宠物</el-button>
-          </template>
-        </el-result>
+        <div class="pet-empty">
+          <div class="pet-empty-art" aria-hidden="true">
+            <img :src="mascot" alt="" class="pet-empty-mascot" />
+          </div>
+          <p class="pet-empty-title">你还没有宠物</p>
+          <p class="pet-empty-desc">登记真实宠物或领养虚拟伙伴后即可签发身份卡</p>
+          <el-button type="primary" @click="router.push('/claim')">去领养宠物</el-button>
+        </div>
       </el-card>
 
       <template v-else-if="current">
@@ -634,6 +638,39 @@ onMounted(async () => {
 }
 .empty-card :deep(.el-card__body) {
   padding: 40px 24px;
+}
+/* 空状态：与首页保持一致，使用奶娃形象替代默认灰色 info 图标 */
+.pet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 0;
+}
+.pet-empty-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.pet-empty-mascot {
+  width: auto;
+  height: 136px;
+  display: block;
+  filter: drop-shadow(0 10px 16px rgba(120, 84, 20, 0.14));
+}
+.pet-empty-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pv-text-secondary);
+}
+.pet-empty-desc {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pv-text-secondary);
+  max-width: 460px;
 }
 
 /* 多宠物切换条 */

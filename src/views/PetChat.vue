@@ -15,6 +15,7 @@ import {
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import PetOnboardingDialog from '@/components/PetOnboardingDialog.vue'
+import mascot from '@/assets/pet-mascot.png'
 import { getMyPet, listMyPets } from '@/api/pet'
 import {
   chatStream,
@@ -934,17 +935,16 @@ const onEnterKey = (e) => {
 
       <!-- 无宠物：引导登记已有宠物或去图鉴领养 -->
       <el-card v-else-if="!pet" shadow="never" class="chat-card empty-card">
-        <el-result
-          icon="info"
-          title="还没有宠物"
-          sub-title="登记你已有的宠物，或从图鉴领养一只虚拟伙伴，再回来咨询它的健康与习性"
-        >
-          <template #extra>
-            <el-button type="primary" size="large" @click="openOnboarding">
-              去领养宠物
-            </el-button>
-          </template>
-        </el-result>
+        <div class="pet-empty">
+          <div class="pet-empty-art" aria-hidden="true">
+            <img :src="mascot" alt="" class="pet-empty-mascot" />
+          </div>
+          <p class="pet-empty-title">还没有宠物</p>
+          <p class="pet-empty-desc">登记你已有的宠物，或从图鉴领养一只虚拟伙伴，再回来咨询它的健康与习性</p>
+          <el-button type="primary" size="large" @click="openOnboarding">
+            去领养宠物
+          </el-button>
+        </div>
       </el-card>
 
       <!-- 对话主体：左侧宠物 / 会话侧栏 + 右侧聊天区 -->
@@ -1498,6 +1498,39 @@ const onEnterKey = (e) => {
 }
 .empty-card :deep(.el-card__body) {
   padding: 48px 24px;
+}
+/* 空状态：与首页保持一致，使用奶娃形象替代默认灰色 info 图标 */
+.pet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 0;
+}
+.pet-empty-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.pet-empty-mascot {
+  width: auto;
+  height: 136px;
+  display: block;
+  filter: drop-shadow(0 10px 16px rgba(120, 84, 20, 0.14));
+}
+.pet-empty-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--pv-text-secondary);
+}
+.pet-empty-desc {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pv-text-secondary);
+  max-width: 460px;
 }
 
 /* ---------- 整体布局：左侧栏 + 右聊天区 ---------- */

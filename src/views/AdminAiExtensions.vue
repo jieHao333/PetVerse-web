@@ -722,7 +722,8 @@ onMounted(reload)
           </div>
         </template>
 
-        <el-tabs v-model="activeTab" class="ext-tabs">
+        <div class="ext-tabs-wrap">
+          <el-tabs v-model="activeTab" class="ext-tabs">
           <!-- ==================== MCP 服务 ==================== -->
           <el-tab-pane name="mcp">
             <template #label>
@@ -731,10 +732,6 @@ onMounted(reload)
                 <span v-if="mcpServers.length" class="tab-count">{{ mcpServers.length }}</span>
               </span>
             </template>
-
-            <div class="tab-toolbar">
-              <el-button :icon="Plus" type="primary" @click="openMcpCreate">新增服务</el-button>
-            </div>
 
             <el-table
               v-loading="mcpLoading"
@@ -789,10 +786,6 @@ onMounted(reload)
                 <span v-if="skills.length" class="tab-count">{{ skills.length }}</span>
               </span>
             </template>
-
-            <div class="tab-toolbar">
-              <el-button :icon="Plus" type="primary" @click="openSkillCreate">新增技能</el-button>
-            </div>
 
             <el-table
               v-loading="skillLoading"
@@ -902,10 +895,6 @@ onMounted(reload)
               还没有配置任何模型：新增供应商后即可在这里一键切换，无需改代码重启。
             </div>
 
-            <div class="tab-toolbar">
-              <el-button :icon="Plus" type="primary" @click="openProviderCreate">新增供应商</el-button>
-            </div>
-
             <el-table
               v-loading="modelLoading"
               :data="providers"
@@ -972,7 +961,20 @@ onMounted(reload)
               </el-table-column>
             </el-table>
           </el-tab-pane>
-        </el-tabs>
+          </el-tabs>
+          <!-- 新增按钮与页签同一行、靠右对齐，随当前页签切换 -->
+          <div class="ext-tabs-actions">
+            <el-button v-if="activeTab === 'mcp'" :icon="Plus" type="primary" @click="openMcpCreate">
+              新增服务
+            </el-button>
+            <el-button v-else-if="activeTab === 'skill'" :icon="Plus" type="primary" @click="openSkillCreate">
+              新增技能
+            </el-button>
+            <el-button v-else :icon="Plus" type="primary" @click="openProviderCreate">
+              新增供应商
+            </el-button>
+          </div>
+        </div>
       </el-card>
     </div>
 
@@ -1303,11 +1305,25 @@ onMounted(reload)
   color: var(--pv-text-secondary);
   background: var(--pv-tint);
 }
-.tab-toolbar {
+.ext-tabs-wrap {
+  position: relative;
+}
+.ext-tabs-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 40px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 12px;
+  z-index: 2;
+}
+@media (max-width: 640px) {
+  .ext-tabs-actions {
+    position: static;
+    height: auto;
+    justify-content: flex-end;
+    margin: -8px 0 12px;
+  }
 }
 .ext-table {
   border-radius: 12px;
