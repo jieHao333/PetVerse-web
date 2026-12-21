@@ -1,32 +1,24 @@
 /** 宠医问诊业务通用常量与格式化工具 */
 import { ElMessage } from 'element-plus'
 
-/** 宠医擅长方向预设选项（与入驻申请表单保持一致） */
-export const SPECIALTY_OPTIONS = [
-  '内科',
-  '外科',
-  '皮肤科',
-  '眼科',
-  '口腔科',
-  '寄生虫防治',
-  '营养与消化',
-  '行为训练',
-  '中兽医',
-  '异宠诊疗',
-]
-
-/** 公开问诊记录分类筛选选项（与后端分类关键词保持一致） */
-export const RECORD_CATEGORY_OPTIONS = [
+/** 宠物疾病症状分类：用户发起问诊必选，同时作为宠医擅长方向预设选项 */
+export const SYMPTOM_CATEGORY_OPTIONS = [
   '呼吸系统',
   '消化系统',
+  '骨科/外科',
   '皮肤毛发',
   '眼耳口鼻',
   '泌尿生殖',
-  '骨骼关节',
   '寄生虫防治',
   '异宠诊疗',
   '行为训练',
 ]
+
+/** 宠医擅长方向预设选项（与入驻申请表单保持一致） */
+export const SPECIALTY_OPTIONS = SYMPTOM_CATEGORY_OPTIONS
+
+/** 公开问诊记录症状分类筛选选项（按用户发起问诊时选择的疾病症状精确筛选） */
+export const RECORD_CATEGORY_OPTIONS = SYMPTOM_CATEGORY_OPTIONS
 
 /** 宠医入驻申请审批状态：0-待审核 1-已通过 2-已驳回 */
 export const VET_APPLY_STATUS = {

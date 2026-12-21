@@ -221,7 +221,7 @@ const onSubmit = async () => {
             <el-button type="primary" size="large" @click="startResubmit">修改并重新提交</el-button>
           </div>
           <div v-else-if="apply.status === 1" class="actions">
-            <el-button type="primary" size="large" @click="router.push('/clinic/workbench')">
+            <el-button type="primary" size="large" @click="router.push({ path: '/clinic', query: { tab: 'workbench' } })">
               进入宠医工作台
             </el-button>
           </div>

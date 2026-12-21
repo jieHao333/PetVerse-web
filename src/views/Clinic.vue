@@ -1,9 +1,11 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { Search } from '@element-plus/icons-vue'
+import VetWorkbench from '@/views/VetWorkbench.vue'
 import { getPublicRecord, pageMyConsults, pagePublicRecords, pageVets } from '@/api/clinic'
 import { isLoggedIn, requireLogin } from '@/utils/auth'
+import { useVetIdentity } from '@/utils/vetIdentity'
 import {
   CONSULT_STATUS,
   RECORD_CATEGORY_OPTIONS,
@@ -14,12 +16,23 @@ import {
   yuan,
 } from '@/utils/clinic'
 
+const route = useRoute()
 const router = useRouter()
 const loggedIn = computed(() => isLoggedIn())
+
+// 已通过入驻审批的宠医在「我的问诊」后展示「宠医工作台」
+const { isVet } = useVetIdentity()
 
 /* ==================== 找宠医 ==================== */
 
 const activeTab = ref('records')
+watch(
+  [isVet, () => route.query.tab],
+  ([vet, tab]) => {
+    if (vet && tab === 'workbench') activeTab.value = 'workbench'
+  },
+  { immediate: true },
+)
 const keyword = ref('')
 const specialty = ref('')
 const vets = ref([])
@@ -78,7 +91,7 @@ const loadRecords = async () => {
       pageNum: recordPageNum.value,
       pageSize: recordPageSize.value,
       keyword: recordKeyword.value.trim() || undefined,
-      category: recordCategory.value || undefined,
+      symptomCategory: recordCategory.value || undefined,
     })
     records.value = data.records || []
     recordTotal.value = Number(data.total || 0)
@@ -236,6 +249,9 @@ onMounted(() => {
                       <span class="consult-vet">{{ record.vetName }}</span>
                       <el-tag :type="CONSULT_STATUS[record.status]?.type" effect="plain">
                         {{ CONSULT_STATUS[record.status]?.label }}
+                      </el-tag>
+                      <el-tag v-if="record.symptomCategory" type="info" effect="plain">
+                        {{ record.symptomCategory }}
                       </el-tag>
                     </div>
                     <div class="consult-sub">
@@ -425,6 +441,11 @@ onMounted(() => {
             </div>
           </div>
         </el-tab-pane>
+
+        <!-- 宠医工作台：仅已入驻宠医可见，紧跟在「我的问诊」之后 -->
+        <el-tab-pane v-if="isVet" label="宠医工作台" name="workbench" lazy>
+          <VetWorkbench embedded />
+        </el-tab-pane>
       </el-tabs>
     </div>
 
@@ -438,6 +459,7 @@ onMounted(() => {
             <el-descriptions-item label="宠物信息">
               {{ recordDetail.petName }} · {{ recordDetail.petType }}
             </el-descriptions-item>
+            <el-descriptions-item label="疾病症状">{{ recordDetail.symptomCategory || '-' }}</el-descriptions-item>
             <el-descriptions-item label="问诊状态">
               <el-tag :type="CONSULT_STATUS[recordDetail.status]?.type" effect="plain">
                 {{ CONSULT_STATUS[recordDetail.status]?.label }}

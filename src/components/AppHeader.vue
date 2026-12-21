@@ -6,6 +6,7 @@ import logo from '@/assets/logo.png'
 import { NOTIF_SOURCE, getUnreadCount, markRead, pageNotifications } from '@/api/notification'
 import { DEFAULT_AVATAR } from '@/utils/avatar'
 import { authUser, clearAuth, hasRole, isLoggedIn } from '@/utils/auth'
+import { useVetIdentity } from '@/utils/vetIdentity'
 
 const route = useRoute()
 const router = useRouter()
@@ -42,6 +43,9 @@ const canApplyMerchant = computed(() => !hasRole('MERCHANT'))
 
 /** 是否展示「商家中心」入口：商家或管理员 */
 const canEnterMerchantCenter = computed(() => hasRole('MERCHANT') || hasRole('ADMIN'))
+
+// 已通过入驻审批的宠医：工作台入口在「宠医问诊」页「我的问诊」后方，不再展示入驻入口
+const { isVet } = useVetIdentity()
 
 // ===== 移动端导航：≤768px 时横向菜单收进汉堡按钮 + 抽屉 =====
 // 个人信息不进主导航，入口只在右上角头像下拉框里
@@ -297,7 +301,7 @@ onUnmounted(() => {
           <template v-if="loggedIn">
             <div class="drawer-item" @click="goNav('/shop/cart')">购物车</div>
             <div class="drawer-item" @click="goNav('/shop/orders')">我的订单</div>
-            <div class="drawer-item" @click="goNav('/clinic/apply')">宠医入驻</div>
+            <div v-if="!isVet" class="drawer-item" @click="goNav('/clinic/apply')">宠医入驻</div>
             <div v-if="canApplyMerchant" class="drawer-item" @click="goNav('/merchant-apply')">商家入驻</div>
           </template>
           <div v-if="canEnterMerchantCenter" class="drawer-item" @click="goNav('/merchant-center')">
@@ -391,7 +395,7 @@ onUnmounted(() => {
               <el-dropdown-item @click="openMySpaces">我的动态</el-dropdown-item>
               <el-dropdown-item @click="router.push('/shop/cart')">购物车</el-dropdown-item>
               <el-dropdown-item @click="router.push('/shop/orders')">我的订单</el-dropdown-item>
-              <el-dropdown-item @click="router.push('/clinic/apply')">宠医入驻</el-dropdown-item>
+              <el-dropdown-item v-if="!isVet" @click="router.push('/clinic/apply')">宠医入驻</el-dropdown-item>
               <el-dropdown-item v-if="canApplyMerchant" @click="router.push('/merchant-apply')">
                 商家入驻
               </el-dropdown-item>

@@ -8,7 +8,7 @@ import { createConsult, getVetDetail, uploadClinicImage } from '@/api/clinic'
 import { listMyPets } from '@/api/pet'
 import { isLoggedIn, requireLogin } from '@/utils/auth'
 import { useIsMobile } from '@/utils/responsive'
-import { fmtDate, notifyError, notifyWarning, splitSpecialty, yuan } from '@/utils/clinic'
+import { SYMPTOM_CATEGORY_OPTIONS, fmtDate, notifyError, notifyWarning, splitSpecialty, yuan } from '@/utils/clinic'
 
 const route = useRoute()
 const router = useRouter()
@@ -86,6 +86,7 @@ const MAX_IMAGES = 3
 const formRef = ref()
 const form = reactive({
   petId: '',
+  symptomCategory: '',
   symptom: '',
 })
 const images = ref([])
@@ -94,6 +95,7 @@ const submitting = ref(false)
 
 const rules = {
   petId: [{ required: true, message: '请选择问诊宠物', trigger: 'change' }],
+  symptomCategory: [{ required: true, message: '请选择宠物疾病症状', trigger: 'change' }],
   symptom: [
     { required: true, message: '请描述宠物的症状', trigger: 'blur' },
     { min: 5, max: 1000, message: '病情描述需在5~1000个字符之间', trigger: 'blur' },
@@ -157,6 +159,7 @@ const onSubmit = async () => {
     created = await createConsult({
       vetId: vet.value.id,
       petId: form.petId,
+      symptomCategory: form.symptomCategory,
       symptom: form.symptom.trim(),
       images: images.value,
     })
@@ -194,9 +197,6 @@ const onSubmit = async () => {
                 <el-tag :type="vet.available === 1 ? 'success' : 'info'" effect="plain">
                   {{ vet.available === 1 ? '接诊中' : '暂停接诊' }}
                 </el-tag>
-                <el-tag v-if="vet.onlineExperience === 1" type="success" effect="plain">
-                  有线上接诊经验
-                </el-tag>
               </div>
               <div class="vet-clinic">
                 {{ vet.clinicName || '独立执业宠医' }} · 入驻于 {{ fmtDate(vet.createTime) }}
@@ -213,7 +213,7 @@ const onSubmit = async () => {
             </div>
           </div>
 
-          <el-descriptions :column="isMobile ? 2 : 4" border class="vet-desc">
+          <el-descriptions :column="isMobile ? 2 : 4" border direction="vertical" class="vet-desc">
             <el-descriptions-item label="从业年限">{{ vet.workYears }} 年</el-descriptions-item>
             <el-descriptions-item label="资格证领取年限">{{ vet.certYears }} 年</el-descriptions-item>
             <el-descriptions-item label="已接诊">{{ vet.servedCount || 0 }} 次</el-descriptions-item>
@@ -267,6 +267,12 @@ const onSubmit = async () => {
                 <el-form-item label="问诊宠物" prop="petId">
                   <el-select v-model="form.petId" placeholder="请选择问诊宠物" class="pet-select">
                     <el-option v-for="pet in pets" :key="pet.id" :label="petLabel(pet)" :value="pet.id" />
+                  </el-select>
+                </el-form-item>
+
+                <el-form-item label="疾病症状" prop="symptomCategory">
+                  <el-select v-model="form.symptomCategory" placeholder="请选择宠物疾病症状" class="pet-select">
+                    <el-option v-for="item in SYMPTOM_CATEGORY_OPTIONS" :key="item" :label="item" :value="item" />
                   </el-select>
                 </el-form-item>
 
@@ -410,6 +416,9 @@ const onSubmit = async () => {
 }
 .vet-desc {
   margin-top: 20px;
+}
+.vet-desc :deep(.el-descriptions__content) {
+  font-weight: 600;
 }
 .fee-text {
   font-size: 16px;

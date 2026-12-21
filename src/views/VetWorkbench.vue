@@ -13,6 +13,11 @@ import {
   yuan,
 } from '@/utils/clinic'
 
+defineProps({
+  /** 嵌入宠医问诊页标签时去掉外层页面容器，避免双重内边距 */
+  embedded: { type: Boolean, default: false },
+})
+
 const router = useRouter()
 const isMobile = useIsMobile()
 
@@ -118,8 +123,8 @@ const goConsult = (id) => {
 </script>
 
 <template>
-  <div class="page clinic-world">
-    <div class="page-container">
+  <div :class="embedded ? 'workbench-embedded' : 'page clinic-world'">
+    <div :class="embedded ? '' : 'page-container'">
       <el-card v-if="notVet && !loading" shadow="never" class="section">
         <el-empty description="您还不是入驻宠医，完成入驻审批后即可开通问诊服务">
           <el-button type="primary" @click="router.push('/clinic/apply')">去申请入驻</el-button>

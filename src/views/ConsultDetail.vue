@@ -272,6 +272,9 @@ const senderName = (msg, c) => (Number(msg.senderRole) === 1 ? c.vetName || '宠
             <el-descriptions-item label="宠物信息">
               {{ consult.petName }}（{{ consult.petType }}）
             </el-descriptions-item>
+            <el-descriptions-item label="疾病症状">
+              {{ consult.symptomCategory || '-' }}
+            </el-descriptions-item>
             <el-descriptions-item label="问诊费用">
               <span class="price">¥{{ yuan(consult.fee) }}</span>
             </el-descriptions-item>
