@@ -10,6 +10,7 @@ const ADMIN_MENUS = [
   { path: '/admin/merchant-manage', label: '商家管理' },
   { path: '/admin/activities', label: '活动管理' },
   { path: '/admin/merchant-audit', label: '入驻审批' },
+  { path: '/admin/vet-audit', label: '宠医审批' },
   { path: '/admin/coupons', label: '优惠券管理' },
   { path: '/admin/bi', label: '数据看板' },
   { path: '/admin/kb', label: '知识库' },

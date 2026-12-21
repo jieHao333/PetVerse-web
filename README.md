@@ -108,6 +108,9 @@ docker run -d --name petverse-web -p 80:80 petverse-web:latest
 | `/shop/product/:id/review` | 商品评价 | 登录 |
 | `/shop/cart`、`/shop/orders`、`/shop/my-reviews` | 购物车、我的订单、我的评价 | 登录 |
 | `/coupons` | 领券中心、兑换码兑换 | 登录 |
+| `/clinic`、`/clinic/vet/:id` | 宠医问诊：宠医列表、宠医详情与发起问诊 | 游客可浏览，问诊需登录 |
+| `/clinic/consult/:id` | 问诊详情与会话 | 登录（问诊用户/接诊宠医/管理员） |
+| `/clinic/apply`、`/clinic/workbench` | 宠医入驻申请、宠医工作台 | 登录 |
 | `/friends`、`/chat/:userId` | 好友、私聊 | 登录 |
 | `/pet-chat` | AI 养宠顾问 | 登录 |
 | `/pet/profile/:id`、`/pet/identity/:id?` | 宠物档案编辑、宠物身份卡 | 登录 |
@@ -119,7 +122,7 @@ docker run -d --name petverse-web -p 80:80 petverse-web:latest
 | `/admin/kb`（旧地址 `/kb` 自动跳转） | 知识库管理 | `ADMIN` |
 | `/admin/activities` | 活动管理 | `ADMIN` |
 | `/admin/coupons` | 优惠券管理 | `ADMIN` |
-| `/admin/merchant-audit`、`/admin/merchant-manage` | 入驻审批、商家管理 | `ADMIN` |
+| `/admin/merchant-audit`、`/admin/vet-audit`、`/admin/merchant-manage` | 入驻审批、宠医审批、商家管理 | `ADMIN` |
 | `/admin/ai-extensions` | AI 扩展管理（MCP / Skill / 模型切换） | `ADMIN` |
 
 ## 鉴权与埋点

@@ -35,6 +35,40 @@ const router = createRouter({
           component: () => import('@/views/CouponCenter.vue'),
           meta: { requiresAuth: true },
         },
+        {
+          // 宠医问诊：列表与详情游客可浏览，发起问诊/查看我的问诊由页面内 requireLogin 拦截
+          path: 'clinic',
+          name: 'clinic',
+          component: () => import('@/views/Clinic.vue'),
+          meta: { public: true },
+        },
+        {
+          path: 'clinic/vet/:id',
+          name: 'vetDetail',
+          component: () => import('@/views/VetDetail.vue'),
+          meta: { public: true },
+        },
+        {
+          // 宠医入驻申请：填写执业资质信息，提交后等待管理员审批
+          path: 'clinic/apply',
+          name: 'vetApply',
+          component: () => import('@/views/VetApply.vue'),
+          meta: { requiresAuth: true },
+        },
+        {
+          // 宠医工作台：入驻宠医管理问诊费/接诊状态并处理问诊单
+          path: 'clinic/workbench',
+          name: 'vetWorkbench',
+          component: () => import('@/views/VetWorkbench.vue'),
+          meta: { requiresAuth: true },
+        },
+        {
+          // 问诊详情：病情信息、会话消息、支付/取消/结束操作
+          path: 'clinic/consult/:id',
+          name: 'consultDetail',
+          component: () => import('@/views/ConsultDetail.vue'),
+          meta: { requiresAuth: true },
+        },
         { path: 'shop/product/:id/review', name: 'productReview', component: () => import('@/views/ProductReview.vue') },
         { path: 'shop/my-reviews', name: 'myReviews', component: () => import('@/views/MyReviews.vue') },
         { path: 'shop/store/:id', name: 'shopStore', component: () => import('@/views/ShopStore.vue'), meta: { public: true } },
@@ -76,6 +110,12 @@ const router = createRouter({
               path: 'merchant-audit',
               name: 'adminMerchantAudit',
               component: () => import('@/views/AdminMerchantAudit.vue'),
+            },
+            {
+              // 宠医入驻审批：审核执业资质，通过后生成宠医资料并开放问诊
+              path: 'vet-audit',
+              name: 'adminVetAudit',
+              component: () => import('@/views/AdminVetAudit.vue'),
             },
             {
               // 管理端商家管理：店铺列表、封禁/解封

@@ -457,6 +457,8 @@ const openRecommend = (item, index) => {
     <!-- 删除宠物确认弹窗：需逐字输入指定文案方可删除 -->
     <PetDeleteDialog v-model="deleteDialog" :pet="deleteTarget" @deleted="onDeleted" />
 
+
+
   </div>
 </template>
 

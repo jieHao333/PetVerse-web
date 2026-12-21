@@ -52,6 +52,7 @@ const NAV_ITEMS = [
   { path: '/pet-chat', label: 'AI养宠' },
   { path: '/shop', label: '宠物商城' },
   { path: '/coupons', label: '领券中心' },
+  { path: '/clinic', label: '宠医问诊' },
   // 后台管理入口固定排在主导航最后，仅管理员可见；
   // 知识库/活动/优惠券/入驻审批/商家管理/AI扩展等管理功能统一收进其左侧菜单
   { path: '/admin', label: '后台管理', roles: ['ADMIN'] },
@@ -65,6 +66,8 @@ const navItems = computed(() => NAV_ITEMS.filter(
 /** 顶栏高亮项：后台管理下的各个子页面统一高亮「后台管理」 */
 const activeNav = computed(() => {
   if (route.path === '/admin' || route.path.startsWith('/admin/')) return '/admin'
+  // 宠医问诊子页面（宠医详情/问诊详情/入驻/工作台）统一高亮「宠医问诊」入口
+  if (route.path === '/clinic' || route.path.startsWith('/clinic/')) return '/clinic'
   return route.path
 })
 
@@ -294,6 +297,7 @@ onUnmounted(() => {
           <template v-if="loggedIn">
             <div class="drawer-item" @click="goNav('/shop/cart')">购物车</div>
             <div class="drawer-item" @click="goNav('/shop/orders')">我的订单</div>
+            <div class="drawer-item" @click="goNav('/clinic/apply')">宠医入驻</div>
             <div v-if="canApplyMerchant" class="drawer-item" @click="goNav('/merchant-apply')">商家入驻</div>
           </template>
           <div v-if="canEnterMerchantCenter" class="drawer-item" @click="goNav('/merchant-center')">
@@ -387,6 +391,7 @@ onUnmounted(() => {
               <el-dropdown-item @click="openMySpaces">我的动态</el-dropdown-item>
               <el-dropdown-item @click="router.push('/shop/cart')">购物车</el-dropdown-item>
               <el-dropdown-item @click="router.push('/shop/orders')">我的订单</el-dropdown-item>
+              <el-dropdown-item @click="router.push('/clinic/apply')">宠医入驻</el-dropdown-item>
               <el-dropdown-item v-if="canApplyMerchant" @click="router.push('/merchant-apply')">
                 商家入驻
               </el-dropdown-item>
