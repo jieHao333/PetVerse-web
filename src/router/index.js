@@ -97,12 +97,6 @@ const router = createRouter({
       ],
     },
     {
-      path: '/claim',
-      name: 'claim',
-      component: () => import('@/views/Claim.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
       path: '/pet/profile/:id',
       name: 'petProfileEdit',
       component: () => import('@/views/PetProfileEdit.vue'),

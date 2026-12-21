@@ -6,7 +6,7 @@ import PetDeleteDialog from '@/components/PetDeleteDialog.vue'
 import recommendCover from '@/assets/recommend-default-cover.jpg'
 import mascot from '@/assets/pet-mascot.png'
 import { getMe } from '@/api/user'
-import { listMyPets, renamePet, signIn } from '@/api/pet'
+import { listMyPets, renamePet } from '@/api/pet'
 import { getRecommendations, readRecommendCache, writeRecommendCache } from '@/api/ai'
 import { authVersion, isLoggedIn, requireLogin, updateAuthUser } from '@/utils/auth'
 import { trackExposure, trackClick } from '@/utils/track'
@@ -19,17 +19,12 @@ const router = useRouter()
 // 否则已渲染的推荐卡片与宠物列表会一直留在页面上（旧实现 computed 读 localStorage，值被永久缓存）
 const loggedIn = computed(() => isLoggedIn())
 
-// 用户名下全部宠物，分真实宠物（纯档案）与虚拟宠物（等级/经验/签到）两类
+// 用户名下全部宠物
 const pets = ref([])
 const loading = ref(true)
-const signing = ref(false)
 
-// 引导弹窗：由「添加宠物」按钮打开，让用户登记真实宠物或领养虚拟宠物
+// 引导弹窗：由「添加宠物」按钮打开，用于登记宠物
 const onboardingVisible = ref(false)
-
-// 虚拟宠物参与签到与经验，真实宠物为纯档案
-const virtualPets = computed(() => pets.value.filter((p) => p.type === 'VIRTUAL'))
-const realPets = computed(() => pets.value.filter((p) => p.type === 'REAL'))
 
 // 改名弹窗，支持对任意一只宠物改名
 const renameDialog = ref(false)
@@ -87,30 +82,24 @@ const openIdentity = (pet) => {
   window.open(router.resolve(`/pet/identity/${pet.id}`).href, '_blank')
 }
 
-// 虚拟宠物升级进度百分比，满级或无升级需求时为 100%
-const petProgress = (p) => {
-  if (!p || !p.nextLevelExp) return 100
-  return Math.min(100, Math.round((p.exp / p.nextLevelExp) * 100))
-}
-
-// 打开引导弹窗（登记新的真实宠物 / 领养虚拟宠物）；游客先引导登录
+// 打开引导弹窗登记新宠物；游客先引导登录
 const openOnboarding = async () => {
   if (!(await requireLogin(router, '/'))) return
   onboardingVisible.value = true
 }
 
-// 引导弹窗登记真实宠物成功后刷新列表
+// 引导弹窗登记宠物成功后刷新列表
 const onRegistered = async () => {
   await loadPets()
 }
 
-// 前往完善/修改真实宠物信息（已签发身份卡即已完善，进入后数据全部回显）
+// 前往完善/修改宠物信息（已签发身份卡即已完善，进入后数据全部回显）
 const goProfile = (pet) => {
   router.push(`/pet/profile/${pet.id}`)
 }
 
 onMounted(() => {
-  // 游客直接展示空态：宠物、签到与推荐接口都要登录身份，调了只会触发登录引导弹窗
+  // 游客直接展示空态：宠物与推荐接口都要登录身份，调了只会触发登录引导弹窗
   if (!loggedIn.value) {
     loading.value = false
     return
@@ -266,30 +255,6 @@ const openRecommend = (item, index) => {
   }
 }
 
-// 每日签到为所有虚拟宠物增加经验，提示中标注升级的宠物
-const onSignIn = async () => {
-  signing.value = true
-  try {
-    const res = await signIn()
-    await loadPets()
-    const leveled = (res.pets || []).filter((i) => i.leveledUp)
-    if (leveled.length) {
-      ElMessage.success(
-        `签到成功！+${res.gainedExp} 经验，全部 ${res.pets.length} 只虚拟宠物已领取，${leveled
-          .map((i) => i.name)
-          .join('、')} 升级啦`
-      )
-    } else {
-      ElMessage.success(
-        `签到成功！+${res.gainedExp} 经验，全部 ${res.pets.length} 只虚拟宠物已领取，连续签到 ${res.signStreak} 天`
-      )
-    }
-  } catch (e) {
-    ElMessage.error(e.message)
-  } finally {
-    signing.value = false
-  }
-}
 </script>
 
 <template>
@@ -300,20 +265,7 @@ const onSignIn = async () => {
       </el-card>
 
       <template v-else>
-        <!-- 签到：仅当存在虚拟宠物 -->
-        <el-card v-if="virtualPets.length" shadow="never" class="section sign-card">
-          <div class="sign-row">
-            <div class="sign-copy">
-              <div class="sign-title">每日签到</div>
-              <div class="sign-tip">为全部 {{ virtualPets.length }} 只虚拟宠物领取经验</div>
-            </div>
-            <el-button type="primary" size="large" :loading="signing" @click="onSignIn">
-              立即签到
-            </el-button>
-          </div>
-        </el-card>
-
-        <!-- 我的宠物：真实与虚拟统一展示，单一「添加宠物」入口 -->
+        <!-- 我的宠物：统一展示，单一「添加宠物」入口 -->
         <el-card v-if="pets.length" shadow="never" class="section">
           <template #header>
             <div class="section-header">
@@ -324,72 +276,33 @@ const onSignIn = async () => {
             </div>
           </template>
 
-          <!-- 真实宠物分组 -->
-          <div v-if="realPets.length" class="pet-group">
-            <div class="group-label">真实宠物（{{ realPets.length }}）</div>
-            <div class="pet-list">
-              <div v-for="p in realPets" :key="p.id" class="pet-row">
-                <div class="row-avatar-wrap" title="点击查看宠物身份证" @click="openIdentity(p)">
-                  <el-avatar :size="56" :src="p.imageUrl || ''" class="row-avatar">
-                    {{ (p.name || '宠')[0] }}
-                  </el-avatar>
-                  <div class="avatar-mask">身份卡</div>
+          <div class="pet-list">
+            <div v-for="p in pets" :key="p.id" class="pet-row">
+              <div class="row-avatar-wrap" title="点击查看宠物身份证" @click="openIdentity(p)">
+                <el-avatar :size="56" :src="p.imageUrl || ''" class="row-avatar">
+                  {{ (p.name || '宠')[0] }}
+                </el-avatar>
+                <div class="avatar-mask">身份卡</div>
+              </div>
+              <div class="row-main">
+                <div class="row-name-line">
+                  <span class="row-name">{{ p.name }}</span>
                 </div>
-                <div class="row-main">
-                  <div class="row-name-line">
-                    <span class="row-name">{{ p.name }}</span>
-                    <el-tag size="small" effect="plain">真实宠物</el-tag>
-                  </div>
-                  <div class="row-profile">
-                    <span v-if="p.species">种类：{{ p.species }}</span>
-                    <span v-if="p.genderName">性别：{{ p.genderName }}</span>
-                    <span v-if="p.birthday">生日：{{ p.birthday }}</span>
-                    <span>绝育：{{ p.sterilized ? '已绝育' : '未绝育' }}</span>
-                    <span v-if="p.adoptionDate">收养：{{ p.adoptionDate }}</span>
-                  </div>
-                </div>
-                <div class="row-actions">
-                  <el-button size="small" type="primary" plain @click="goProfile(p)">
-                    {{ p.cardIssueDate ? '修改宠物信息' : '完善宠物信息' }}
-                  </el-button>
-                  <el-button size="small" class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
-                  <el-button size="small" class="ghost-btn" @click="openRename(p)">改名</el-button>
-                  <el-button size="small" class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
+                <div class="row-profile">
+                  <span v-if="p.species">种类：{{ p.species }}</span>
+                  <span v-if="p.genderName">性别：{{ p.genderName }}</span>
+                  <span v-if="p.birthday">生日：{{ p.birthday }}</span>
+                  <span>绝育：{{ p.sterilized ? '已绝育' : '未绝育' }}</span>
+                  <span v-if="p.adoptionDate">收养：{{ p.adoptionDate }}</span>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <!-- 虚拟宠物分组 -->
-          <div v-if="virtualPets.length" class="pet-group">
-            <div class="group-label">虚拟宠物（{{ virtualPets.length }}）</div>
-            <div class="pet-list">
-              <div v-for="p in virtualPets" :key="p.id" class="pet-row">
-                <div class="row-avatar-wrap" title="点击查看宠物身份证" @click="openIdentity(p)">
-                  <el-avatar :size="56" :src="p.imageUrl || ''" class="row-avatar">
-                    {{ (p.name || '宠')[0] }}
-                  </el-avatar>
-                  <div class="avatar-mask">身份卡</div>
-                </div>
-                <div class="row-main">
-                  <div class="row-name-line">
-                    <span class="row-name">{{ p.name }}</span>
-                    <el-tag size="small" effect="dark" class="lv-tag">Lv.{{ p.level }}</el-tag>
-                    <span class="row-breed">{{ p.species }} · {{ p.breed }}</span>
-                  </div>
-                  <div class="row-exp">
-                    <div class="exp-label">
-                      <span>升级进度</span>
-                      <span>{{ p.exp }} / {{ p.nextLevelExp || '已满级' }}</span>
-                    </div>
-                    <el-progress :percentage="petProgress(p)" :stroke-width="8" :show-text="false" />
-                  </div>
-                </div>
-                <div class="row-actions">
-                  <el-button size="small" class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
-                  <el-button size="small" class="ghost-btn" @click="openRename(p)">改名</el-button>
-                  <el-button size="small" class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
-                </div>
+              <div class="row-actions">
+                <el-button size="small" type="primary" plain @click="goProfile(p)">
+                  {{ p.cardIssueDate ? '修改宠物信息' : '完善宠物信息' }}
+                </el-button>
+                <el-button size="small" class="ghost-btn" @click="openIdentity(p)">身份卡</el-button>
+                <el-button size="small" class="ghost-btn" @click="openRename(p)">改名</el-button>
+                <el-button size="small" class="ghost-btn danger-btn" @click="openDelete(p)">删除</el-button>
               </div>
             </div>
           </div>
@@ -559,16 +472,6 @@ const onSignIn = async () => {
   align-items: center;
   justify-content: space-between;
 }
-/* 宠物分组：真实与虚拟在同一张卡片内分组展示 */
-.pet-group + .pet-group {
-  margin-top: 22px;
-}
-.group-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--pv-text-secondary);
-  margin-bottom: 12px;
-}
 .card-title {
   font-weight: 700;
   font-size: 15px;
@@ -582,28 +485,6 @@ const onSignIn = async () => {
   height: 16px;
   border-radius: 2px;
   background: var(--pv-ink);
-}
-
-/* 签到卡片 */
-.sign-card :deep(.el-card__body) {
-  padding: 20px 24px;
-}
-.sign-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.sign-title {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--pv-text);
-}
-.sign-tip {
-  font-size: 13px;
-  color: var(--pv-text-secondary);
-  margin-top: 4px;
 }
 
 /* 宠物列表 */
@@ -688,15 +569,6 @@ const onSignIn = async () => {
   color: var(--pv-text);
   overflow-wrap: anywhere;
 }
-.row-breed {
-  font-size: 13px;
-  color: var(--pv-text-secondary);
-}
-.lv-tag {
-  background: var(--pv-ink);
-  border: none;
-  font-weight: 600;
-}
 .row-profile {
   display: flex;
   flex-wrap: wrap;
@@ -704,22 +576,6 @@ const onSignIn = async () => {
   margin-top: 8px;
   font-size: 13px;
   color: var(--pv-text-secondary);
-}
-.row-exp {
-  margin-top: 10px;
-}
-.exp-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--pv-text-secondary);
-  margin-bottom: 6px;
-}
-.row-exp :deep(.el-progress-bar__outer) {
-  background-color: #ecebe8;
-}
-.row-exp :deep(.el-progress-bar__inner) {
-  background: var(--pv-ink);
 }
 .row-actions {
   display: flex;

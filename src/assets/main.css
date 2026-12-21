@@ -843,10 +843,22 @@ body .el-image img {
   border-radius: 6px;
 }
 
-/* Firefox 滚动条 */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(116, 132, 160, 0.34) transparent;
+/* Firefox 滚动条：必须只在 Firefox 生效。
+   Chromium 121+ 也支持 scrollbar-width / scrollbar-color，且优先级高于
+   ::-webkit-scrollbar。这两个属性一旦落到 Chromium 的 html 上：
+   1) 根滚动条宽度被改成 thin（约 10px），而 Element Plus 锁滚动时用来测宽的
+      临时节点继承了 scrollbar-color、不继承 scrollbar-width，仍按 15px 原生
+      滚动条测量；
+   2) 弹窗打开瞬间 EP 按测得的 15px 给 body 写 inline `width: calc(100% - 15px)`，
+      与实际腾出的滚动条宽度对不上，整页可用宽度突然变化，表现为弹窗一开一关
+      页面整体横向抖动/左移（所有 el-dialog / ElMessageBox / el-drawer 都受影响）。
+   因此这里用 @supports (-moz-appearance: none) 收口到 Firefox，并且只保留配色、
+   不收紧宽度，保证根滚动条与 EP 测量节点宽度一致（Chromium 走 ::-webkit-scrollbar
+   统一 8px，EP 测到的也是 8px，补偿刚好抵消）。 */
+@supports (-moz-appearance: none) {
+  html {
+    scrollbar-color: rgba(116, 132, 160, 0.34) transparent;
+  }
 }
 
 /* 移动端点击不要出现灰块，避免破坏玻璃的干净质感 */

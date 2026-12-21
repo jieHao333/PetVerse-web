@@ -39,10 +39,9 @@ const select = (pet) => {
   }
 }
 
-// 真实宠物按生日计算年龄，不足 1 岁展示月龄；虚拟宠物直接使用年龄字段；未知返回空
+// 按生日计算年龄，不足 1 岁展示月龄；未知返回空
 const ageText = (pet) => {
   if (!pet) return ''
-  if (pet.type !== 'REAL') return pet.age ? `${pet.age}岁` : ''
   const months = realPetMonths(pet.birthday)
   if (months == null) return ''
   return months >= 12 ? `${Math.floor(months / 12)}岁` : `${months}个月`
@@ -255,7 +254,7 @@ const onSaveHealth = async () => {
 }
 
 // 返回：身份卡页主要经新标签打开，无历史可退，关闭当前标签即回到上一操作页面；
-// 同标签内跳转进入（历史可退，如去领养后的回退）则正常回退；
+// 同标签内跳转进入（历史可退）则正常回退；
 // 浏览器拒绝脚本关闭非脚本打开的标签时，兜底回首页避免无反应
 const onBack = () => {
   if (window.history.length > 1 && window.history.state?.back) {
@@ -334,8 +333,8 @@ onMounted(async () => {
             <img :src="mascot" alt="" class="pet-empty-mascot" />
           </div>
           <p class="pet-empty-title">你还没有宠物</p>
-          <p class="pet-empty-desc">登记真实宠物或领养虚拟伙伴后即可签发身份卡</p>
-          <el-button type="primary" @click="router.push('/claim')">去领养宠物</el-button>
+          <p class="pet-empty-desc">登记宠物并完善档案后即可签发身份卡</p>
+          <el-button type="primary" @click="router.push('/')">去登记宠物</el-button>
         </div>
       </el-card>
 

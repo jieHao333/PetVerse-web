@@ -149,12 +149,6 @@ const openDetail = (item, focusComment = false) => {
 
 const displayName = computed(() => user.value?.nickname || user.value?.username || '用户')
 
-// 宠物升级进度百分比，满级或无升级需求时为 100%
-const petProgress = computed(() => {
-  if (!pet.value || !pet.value.nextLevelExp) return 100
-  return Math.min(100, Math.round((pet.value.exp / pet.value.nextLevelExp) * 100))
-})
-
 // 时间格式化：2026-08-22T13:58 -> 2026-08-22 13:58
 const formatTime = (t) => (t ? String(t).replace('T', ' ').slice(0, 16) : '')
 
@@ -239,23 +233,15 @@ onUnmounted(() => {
             <div>
               <div class="pet-name-row">
                 <span class="pet-name">{{ pet.name }}</span>
-                <!-- 真实宠物展示档案标签，虚拟宠物展示等级标签 -->
-                <el-tag v-if="pet.type === 'REAL'" effect="plain" class="real-tag">
-                  真实宠物
-                </el-tag>
-                <el-tag v-else effect="dark" class="lv-tag">Lv.{{ pet.level }}</el-tag>
               </div>
               <div class="pet-breed">
-                <template v-if="pet.type === 'REAL'">
-                  {{ pet.species || '未填种类' }} · {{ pet.genderName || '未填性别' }}
-                </template>
-                <template v-else>{{ pet.species }} · {{ pet.breed }}</template>
+                {{ pet.species || '未填种类' }} · {{ pet.genderName || '未填性别' }}
               </div>
             </div>
           </div>
 
-          <!-- 真实宠物：展示档案信息（生日/绝育/收养时间），不含等级经验 -->
-          <div v-if="pet.type === 'REAL'" class="pet-profile">
+          <!-- 档案信息（生日/绝育/收养时间） -->
+          <div class="pet-profile">
             <div class="pf-item">
               <span class="pf-label">生日</span>
               <span class="pf-value">{{ pet.birthday || '未填写' }}</span>
@@ -268,15 +254,6 @@ onUnmounted(() => {
               <span class="pf-label">收养时间</span>
               <span class="pf-value">{{ pet.adoptionDate || '未填写' }}</span>
             </div>
-          </div>
-
-          <!-- 虚拟宠物：展示升级进度 -->
-          <div v-else class="pet-exp">
-            <div class="exp-label">
-              <span>升级进度</span>
-              <span>{{ pet.exp }} / {{ pet.nextLevelExp || '已满级' }}</span>
-            </div>
-            <el-progress :percentage="petProgress" :stroke-width="10" :show-text="false" />
           </div>
         </div>
         <p v-else class="empty-tip">TA 还没有宠物</p>
@@ -429,44 +406,13 @@ onUnmounted(() => {
   font-weight: 700;
   color: var(--pv-text);
 }
-.lv-tag {
-  background: var(--pv-ink);
-  border: none;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
 .pet-breed {
   color: var(--pv-text-secondary);
   margin-top: 4px;
   font-size: 13px;
 }
-.pet-exp {
-  background: var(--pv-tint);
-  border: 1px solid var(--pv-border);
-  border-radius: 12px;
-  padding: 12px 16px;
-}
-.exp-label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--pv-text-secondary);
-  margin-bottom: 8px;
-}
-.pet-exp :deep(.el-progress-bar__outer) {
-  background-color: #e4e4e0;
-}
-.pet-exp :deep(.el-progress-bar__inner) {
-  background: var(--pv-ink);
-}
 
-/* 真实宠物档案标签与信息 */
-.real-tag {
-  color: var(--pv-ink);
-  border-color: var(--pv-border);
-  background: var(--pv-tint);
-  font-weight: 600;
-}
+/* 档案信息 */
 .pet-profile {
   background: var(--pv-tint);
   border: 1px solid var(--pv-border);

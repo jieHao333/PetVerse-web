@@ -108,17 +108,16 @@ const formatSize = (bytes) => {
   return `${(bytes / 1024 / 1024).toFixed(1)}MB`
 }
 
-// 真实宠物按生日计算年龄，不足 1 岁展示月龄；虚拟宠物直接用年龄字段
+// 按生日计算年龄，不足 1 岁展示月龄
 const petAgeText = (p) => {
-  if (p.type !== 'REAL') return p.age != null ? `${p.age} 岁` : ''
   const months = realPetMonths(p.birthday)
   if (months == null) return ''
   return months >= 12 ? `${Math.floor(months / 12)} 岁` : `${months} 个月`
 }
 
-// 宠物列表项的副标题：统一按「种类 · 品种 · 年龄」展示；未完善档案的真实宠物只展示种类
+// 宠物列表项的副标题：统一按「种类 · 品种 · 年龄」展示；未完善档案的宠物只展示种类
 const petLine = (p) => {
-  if (p.type === 'REAL' && !p.cardIssueDate) return p.species || '未填种类'
+  if (!p.cardIssueDate) return p.species || '未填种类'
   return [p.species, p.breed, petAgeText(p)].filter(Boolean).join(' · ')
 }
 
@@ -449,7 +448,7 @@ const loadHistory = async (sessionId) => {
 }
 
 // ---------- 初始化 ----------
-// 拉取名下宠物与历史会话：默认选中代表宠物（优先虚拟宠物）并打开最近活跃的会话。
+// 拉取名下宠物与历史会话：默认选中代表宠物并打开最近活跃的会话。
 // 首次进入与引导弹窗登记成功后都复用这里，登记完即可直接开始咨询
 const initPetState = async () => {
   try {
@@ -480,13 +479,13 @@ const initPetState = async () => {
 onMounted(initPetState)
 
 // ---------- 无宠物空态 ----------
-// 引导弹窗：先让用户选择登记已有真实宠物还是去图鉴领养虚拟宠物，与首页表现一致
+// 引导弹窗：登记宠物，与首页保持一致
 const onboardingVisible = ref(false)
 const openOnboarding = () => {
   onboardingVisible.value = true
 }
 
-// 登记真实宠物成功后重新拉取宠物列表，页面随即进入可咨询状态
+// 登记宠物成功后重新拉取宠物列表，页面随即进入可咨询状态
 const onRegistered = async () => {
   loadingPet.value = true
   await initPetState()
@@ -748,10 +747,8 @@ const sendText = (text, attachments = []) => {
     species: pet.value.species,
     breed: pet.value.breed,
     // 档案年龄按生日换算后精确下发（age 整岁 + ageText 含月龄文本，与身份卡展示一致）；
-    // 真实宠物的 pet.age 列恒为 0，直接下发会让 AI 误判成 0 岁
+    // 宠物的 pet.age 列恒为 0，直接下发会让 AI 误判成 0 岁
     ...petAgeInfo(pet.value),
-    level: pet.value.level,
-    signStreak: pet.value.signStreak,
     description: pet.value.description,
     // 健康信息（猫/狗身份卡维护）随咨询上下文一并发送，供顾问给出针对性建议；
     // 未填写的字段为 null / 空串，过滤掉后再发送，避免后端参数校验失败
@@ -933,16 +930,16 @@ const onEnterKey = (e) => {
         <el-skeleton :rows="6" animated />
       </el-card>
 
-      <!-- 无宠物：引导登记已有宠物或去图鉴领养 -->
+      <!-- 无宠物：引导登记宠物 -->
       <el-card v-else-if="!pet" shadow="never" class="chat-card empty-card">
         <div class="pet-empty">
           <div class="pet-empty-art" aria-hidden="true">
             <img :src="mascot" alt="" class="pet-empty-mascot" />
           </div>
           <p class="pet-empty-title">还没有宠物</p>
-          <p class="pet-empty-desc">登记你已有的宠物，或从图鉴领养一只虚拟伙伴，再回来咨询它的健康与习性</p>
+          <p class="pet-empty-desc">登记你的宠物后，再回来咨询它的健康与习性</p>
           <el-button type="primary" size="large" @click="openOnboarding">
-            去领养宠物
+            去登记宠物
           </el-button>
         </div>
       </el-card>
@@ -1025,10 +1022,6 @@ const onEnterKey = (e) => {
               <div class="pet-brief">
                 <div class="name-row">
                   <span class="pet-name">{{ pet.name }}</span>
-                  <!-- 真实宠物为纯档案，不展示等级 -->
-                  <el-tag v-if="pet.type !== 'REAL'" effect="dark" class="lv-tag">
-                    Lv.{{ pet.level }}
-                  </el-tag>
                 </div>
                 <p class="pet-sub">
                   {{ isNarrow ? 'AI 养宠顾问 · 随时可问' : 'AI 养宠顾问 · 健康、喂养、行为问题随时问' }}
@@ -1477,7 +1470,7 @@ const onEnterKey = (e) => {
       </div>
     </el-dialog>
 
-    <!-- 无宠物时的引导弹窗：选择登记真实宠物或跳转图鉴领养虚拟宠物 -->
+    <!-- 无宠物时的引导弹窗：登记宠物 -->
     <PetOnboardingDialog
       v-model="onboardingVisible"
       :add-mode="pets.length > 0"
@@ -1807,12 +1800,6 @@ const onEnterKey = (e) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.lv-tag {
-  background: var(--pv-ink);
-  border: none;
-  font-weight: 600;
-  letter-spacing: 0.5px;
 }
 .pet-sub {
   margin: 4px 0 0;

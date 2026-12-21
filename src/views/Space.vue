@@ -477,11 +477,10 @@ const onSave = async () => {
     } else {
       res = await saveSpace(payload)
     }
-    // 宠物经验奖励已改为消息队列异步发放，不再同步返回经验结果（仅新建时有奖励）
     if (isEdit.value) {
       ElMessage.success('修改成功')
     } else {
-      ElMessage.success('发布成功，宠物经验奖励已异步发放')
+      ElMessage.success('发布成功')
     }
     dialogVisible.value = false
     // 新发布/刚修改的动态应该出现在最前面，回到第一页重载

@@ -22,7 +22,7 @@
 
 ## 项目简介
 
-PetVerse（宠域）前端，单页应用，覆盖首页、宠域空间、商城与订单、好友私聊、虚拟宠物、优惠券、AI 养宠顾问，以及商家端与管理端（商家审核、优惠券、数据看板、AI 扩展、知识库）。
+PetVerse（宠域）前端，单页应用，覆盖首页、宠域空间、商城与订单、好友私聊、优惠券、AI 养宠顾问，以及商家端与管理端（商家审核、优惠券、数据看板、AI 扩展、知识库）。
 
 页面通过 `/api/**` 访问网关；开发环境由 Vite 代理到 `http://localhost:8080`，生产环境由 nginx 托管静态资源并反代同一路径。游客可浏览首页、圈子与商城，写操作与个人页面需登录，管理端页面按角色放行。
 
@@ -107,7 +107,7 @@ docker run -d --name petverse-web -p 80:80 petverse-web:latest
 | `/shop`、`/shop/product/:id`、`/shop/store/:id` | 商城、商品详情、店铺 | 游客可读 |
 | `/shop/product/:id/review` | 商品评价 | 登录 |
 | `/shop/cart`、`/shop/orders`、`/shop/my-reviews` | 购物车、我的订单、我的评价 | 登录 |
-| `/coupons`、`/claim` | 领券中心、兑换码兑换 | 登录 |
+| `/coupons` | 领券中心、兑换码兑换 | 登录 |
 | `/friends`、`/chat/:userId` | 好友、私聊 | 登录 |
 | `/pet-chat` | AI 养宠顾问 | 登录 |
 | `/pet/profile/:id`、`/pet/identity/:id?` | 宠物档案编辑、宠物身份卡 | 登录 |
